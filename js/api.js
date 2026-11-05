@@ -1,0 +1,67 @@
+import { API_BASE, USE_MOCK } from './config.js';
+
+export class ApiError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function request(method, path, body) {
+  if (USE_MOCK) {
+    const { handle } = await import('./mock-api.js');
+    return handle(method, path, body);
+  }
+  const response = await fetch(API_BASE + path, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+    credentials: 'include',
+  });
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new ApiError(response.status, data?.code ?? 'generic', data?.message ?? response.statusText);
+  }
+  return data;
+}
+
+const q = encodeURIComponent;
+
+export const api = {
+  // Authentication
+  signUp: (data) => request('POST', '/auth/sign-up', data),
+  signIn: (data) => request('POST', '/auth/sign-in', data),
+  signOut: () => request('POST', '/auth/sign-out'),
+  me: () => request('GET', '/auth/me').catch((error) => {
+    if (error.status === 401) return null;
+    throw error;
+  }),
+  forgotPassword: (email) => request('POST', '/auth/forgot-password', { email }),
+  resetPassword: (data) => request('POST', '/auth/reset-password', data),
+
+  // Curriculum & Topics
+  getSubjects: () => request('GET', '/subjects'),
+  getTopics: (subject) => request('GET', `/topics${subject ? `?subject=${q(subject)}` : ''}`),
+  createTopic: (data) => request('POST', '/topics', data),
+  updateTopic: (id, data) => request('PUT', `/topics/${id}`, data),
+  deleteTopic: (id) => request('DELETE', `/topics/${id}`),
+
+  // Exercises
+  getExercises: (topicId) => request('GET', `/exercises${topicId ? `?topic=${q(topicId)}` : ''}`),
+  createExercise: (data) => request('POST', '/exercises', data),
+  deleteExercise: (id) => request('DELETE', `/exercises/${id}`),
+  solveExercise: (data) => request('POST', '/exercises/solve', data),
+
+  // Student progress & recommendations
+  getMyProgress: () => request('GET', '/me/progress'),
+  getMyRecommendations: () => request('GET', '/me/recommendations'),
+
+  // Simulation
+  simulateKinematics: (data) => request('POST', '/simulation/simulate', data),
+
+  // Admin & Instructor management
+  getStudentAnalytics: () => request('GET', '/admin/students'),
+  recalibrateAI: () => request('POST', '/admin/ai/recalibrate'),
+};
+

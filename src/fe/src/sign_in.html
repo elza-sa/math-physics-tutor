@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="page.signIn">Sign In · Math-Physics Tutor</title>
+    <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/design-system.css">
+</head>
+<body class="layout">
+<app-header></app-header>
+
+<main class="main container">
+    <div class="card auth stack">
+        <h1 data-i18n="auth.signInTitle">Sign In to Your Account</h1>
+
+        <form id="sign-in-form" class="stack" novalidate>
+            <div class="field">
+                <label class="field__label" for="email" data-i18n="auth.email">Email Address</label>
+                <input id="email" class="input" type="email" autocomplete="email" required placeholder="name@example.com">
+            </div>
+            <div class="field">
+                <label class="field__label" for="password" data-i18n="auth.password">Password</label>
+                <input id="password" class="input" type="password" autocomplete="current-password" required placeholder="••••••••">
+            </div>
+
+            <div id="auth-error" role="alert" hidden></div>
+
+            <button type="submit" class="btn btn--lg">
+                <span data-icon="log-in"></span><span data-i18n="auth.signInBtn">Sign In</span>
+            </button>
+        </form>
+
+        <div class="demo-accounts stack-sm">
+            <span class="font-semibold text-muted" data-i18n="auth.demoLabel">Quick Demo Sign In:</span>
+            <div class="cluster">
+                <button type="button" id="demo-student" class="btn btn--sm btn--secondary" data-i18n="auth.demoStudent">Student Demo</button>
+                <button type="button" id="demo-teacher" class="btn btn--sm btn--secondary" data-i18n="auth.demoTeacher">Teacher Demo</button>
+                <button type="button" id="demo-admin" class="btn btn--sm btn--secondary" data-i18n="auth.demoAdmin">Admin Demo</button>
+            </div>
+        </div>
+
+        <div class="auth__links">
+            <a href="sign_up.html" data-i18n="auth.noAccount">Don't have an account? Sign up</a>
+            <a href="forgot_password.html" data-i18n="auth.forgotLink">Forgot your password?</a>
+            <a href="home.html">← Back to Studio</a>
+        </div>
+    </div>
+</main>
+
+<app-footer></app-footer>
+
+<script type="module" src="js/pages/sign_in.js"></script>
+</body>
+</html>
+

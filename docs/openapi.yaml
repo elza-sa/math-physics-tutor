@@ -1,0 +1,834 @@
+openapi: 3.0.3
+info:
+  title: Math-Physics Tutor API
+  version: 1.0.0
+  license:
+    name: See repository LICENSE
+  description: |
+    API contract between the Math-Physics Tutor frontend and backend application.
+
+    **Base URL.** The frontend calls `http://localhost:8081/api` (backend web server reverse proxy). The nginx
+    reverse proxy strips the `/api` prefix, so the application serves the paths below without it
+    (e.g. `POST /auth/sign-in`).
+
+    **Authentication.** Cookie-based session or JWT bearer token. `POST /auth/sign-in` sets an HTTP-only session
+    cookie; the frontend sends it with `credentials: 'include'`. Endpoints marked with `cookieAuth` require an
+    authenticated user; administrative routes require the `teacher` or `admin` role (403 Forbidden otherwise).
+
+    **Conventions.**
+    - JSON requests and responses (`application/json`), field names in `camelCase` or `snake_case`.
+    - Date-times are ISO 8601 strings in UTC (`2026-11-05T20:00:00.000Z`).
+    - Every error response has the schema `Error`. The frontend translates `code` into a localized message.
+    - Password hashes and sensitive credentials are never returned in responses.
+servers:
+  - url: http://localhost:8081/api
+    description: Local development via backend reverse proxy
+tags:
+  - name: Auth
+    description: User registration, sessions, and password recovery.
+  - name: Curriculum
+    description: Academic subjects, modules, and topic management.
+  - name: Exercises
+    description: Problem bank, exercise authoring, and guided solving verification.
+  - name: Learning
+    description: Student progress tracking and AI adaptive recommendations.
+  - name: Simulation
+    description: Virtual physics motion and kinematics simulation engine.
+  - name: Admin
+    description: Instructor oversight, student analytics, and AI model calibration.
+  - name: System
+    description: Service health and readiness checks.
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Service health check
+      operationId: healthCheck
+      security: []
+      responses:
+        '200':
+          description: Service is healthy.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  version:
+                    type: string
+                    example: 1.0.0
+
+  /auth/sign-up:
+    post:
+      tags: [Auth]
+      summary: Register a new account
+      description: Creates a user with the role `student` or `teacher`.
+      operationId: signUp
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignUpRequest'
+      responses:
+        '201':
+          description: Account created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: User with this email already exists (`user_exists`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: user_exists
+                message: User with this email already exists
+
+  /auth/sign-in:
+    post:
+      tags: [Auth]
+      summary: Sign in
+      description: Authenticates credentials and sets session cookie.
+      operationId: signIn
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignInRequest'
+      responses:
+        '200':
+          description: Successfully authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Invalid email or password (`invalid_credentials`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/sign-out:
+    post:
+      tags: [Auth]
+      summary: Sign out
+      description: Terminates active session and clears authentication cookies.
+      operationId: signOut
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Successfully logged out.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user profile
+      description: Returns the authenticated user session profile.
+      operationId: getCurrentUser
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Request password reset
+      operationId: forgotPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: student@tutor.local
+      responses:
+        '200':
+          description: Reset link generated or emailed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Reset password with token
+      operationId: resetPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password:
+                  type: string
+                  minLength: 6
+                  example: newSecret123
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Password updated.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+
+  /subjects:
+    get:
+      tags: [Curriculum]
+      summary: List all subjects
+      operationId: getSubjects
+      security: []
+      responses:
+        '200':
+          description: List of academic subjects.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subject'
+
+  /topics:
+    get:
+      tags: [Curriculum]
+      summary: List topics
+      description: Returns topic modules, optionally filtered by subject (`math` or `physics`).
+      operationId: getTopics
+      security: []
+      parameters:
+        - name: subject
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [math, physics]
+      responses:
+        '200':
+          description: List of curriculum topics.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Topic'
+    post:
+      tags: [Curriculum]
+      summary: Create a curriculum topic
+      description: Instructors and administrators can author new topics.
+      operationId: createTopic
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTopicRequest'
+      responses:
+        '201':
+          description: Topic created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Topic'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /topics/{id}:
+    delete:
+      tags: [Curriculum]
+      summary: Delete a topic
+      operationId: deleteTopic
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Topic removed.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /exercises:
+    get:
+      tags: [Exercises]
+      summary: List practice exercises
+      operationId: getExercises
+      security: []
+      parameters:
+        - name: topic
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Practice exercise problems.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Exercise'
+    post:
+      tags: [Exercises]
+      summary: Create a new exercise problem
+      operationId: createExercise
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExerciseRequest'
+      responses:
+        '201':
+          description: Exercise created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /exercises/{id}:
+    delete:
+      tags: [Exercises]
+      summary: Delete an exercise problem
+      operationId: deleteExercise
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Exercise deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /exercises/solve:
+    post:
+      tags: [Exercises]
+      summary: Verify answer and retrieve step-by-step guidance
+      description: Submits a student answer for instant pedagogical verification.
+      operationId: solveExercise
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolveExerciseRequest'
+      responses:
+        '200':
+          description: Verification result with hint and worked steps.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolveExerciseResponse'
+
+  /me/progress:
+    get:
+      tags: [Learning]
+      summary: Student progress history and mastery stats
+      operationId: getMyProgress
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Solved exercises, points, and accuracy rate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProgressData'
+
+  /me/recommendations:
+    get:
+      tags: [Learning]
+      summary: Personalized adaptive recommendations
+      operationId: getMyRecommendations
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: AI-recommended topic modules.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Recommendation'
+
+  /simulation/simulate:
+    post:
+      tags: [Simulation]
+      summary: Calculate kinematic trajectory and vector physics
+      operationId: simulateKinematics
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulationRequest'
+      responses:
+        '200':
+          description: Calculated trajectory data and physics parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulationResponse'
+
+  /admin/students:
+    get:
+      tags: [Admin]
+      summary: Aggregated student analytics
+      description: Instructor report on learner progress and accuracy.
+      operationId: getStudentAnalytics
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Active student metrics.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StudentMetric'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/ai/recalibrate:
+    post:
+      tags: [Admin]
+      summary: Recalibrate adaptive recommendation models
+      operationId: recalibrateAI
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Recommendation models recalibrated.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sid
+      description: Session cookie set after successful sign-in.
+
+  responses:
+    BadRequest:
+      description: Invalid input parameters.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Authentication required.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Permission denied for current role.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: invalid_credentials
+        message:
+          type: string
+          example: Invalid email or password
+
+    User:
+      type: object
+      required: [id, username, email, role, created_at]
+      properties:
+        id:
+          type: integer
+          example: 1
+        username:
+          type: string
+          example: Alex Novák
+        email:
+          type: string
+          format: email
+          example: student@tutor.local
+        role:
+          type: string
+          enum: [student, teacher, admin]
+          example: student
+        created_at:
+          type: string
+          format: date-time
+
+    SignUpRequest:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          example: Alex Novák
+        email:
+          type: string
+          format: email
+          example: student@tutor.local
+        password:
+          type: string
+          minLength: 6
+          example: student123
+        role:
+          type: string
+          enum: [student, teacher]
+          default: student
+
+    SignInRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: student@tutor.local
+        password:
+          type: string
+          example: student123
+
+    Subject:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id:
+          type: string
+          example: math
+        name:
+          type: string
+          example: Mathematics
+        slug:
+          type: string
+          example: math
+        description:
+          type: string
+
+    Topic:
+      type: object
+      required: [id, subject, title, difficulty, lessonsCount]
+      properties:
+        id:
+          type: string
+          example: vectors
+        subject:
+          type: string
+          enum: [math, physics]
+          example: math
+        title:
+          type: string
+          example: Vectors and Coordinate Geometry
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+          example: intermediate
+        lessonsCount:
+          type: integer
+          example: 8
+        summary:
+          type: string
+          example: Vector addition, dot product, displacement and magnitude.
+
+    CreateTopicRequest:
+      type: object
+      required: [title, subject]
+      properties:
+        title:
+          type: string
+          example: Rational Equations
+        subject:
+          type: string
+          enum: [math, physics]
+          example: math
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+          default: intermediate
+        summary:
+          type: string
+        lessonsCount:
+          type: integer
+          default: 6
+
+    Exercise:
+      type: object
+      required: [id, topicId, subject, prompt, difficulty, correctAnswer]
+      properties:
+        id:
+          type: integer
+          example: 1
+        topicId:
+          type: string
+          example: linear
+        subject:
+          type: string
+          enum: [math, physics]
+        prompt:
+          type: string
+          example: "Solve for x: 2x + 5 = 15"
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        correctAnswer:
+          type: string
+          example: "5"
+        hint:
+          type: string
+          example: Subtract 5 from both sides first.
+        explanation:
+          type: string
+          example: "Subtract 5: 2x = 10.\nDivide by 2: x = 5."
+
+    CreateExerciseRequest:
+      type: object
+      required: [topicId, prompt, correctAnswer]
+      properties:
+        topicId:
+          type: string
+          example: linear
+        prompt:
+          type: string
+          example: "Solve for x: 3x - 4 = 11"
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+          default: intermediate
+        correctAnswer:
+          type: string
+          example: "5"
+        hint:
+          type: string
+        explanation:
+          type: string
+
+    SolveExerciseRequest:
+      type: object
+      required: [exerciseId, submittedAnswer]
+      properties:
+        exerciseId:
+          type: integer
+          example: 1
+        submittedAnswer:
+          type: string
+          example: "5"
+
+    SolveExerciseResponse:
+      type: object
+      required: [isCorrect, score, correctAnswer]
+      properties:
+        isCorrect:
+          type: boolean
+          example: true
+        score:
+          type: integer
+          example: 10
+        correctAnswer:
+          type: string
+          example: "5"
+        hint:
+          type: string
+        explanation:
+          type: string
+
+    ProgressData:
+      type: object
+      required: [stats, history]
+      properties:
+        stats:
+          type: object
+          properties:
+            solved:
+              type: integer
+              example: 12
+            accuracy:
+              type: integer
+              example: 85
+            points:
+              type: integer
+              example: 110
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              topicId:
+                type: string
+              prompt:
+                type: string
+              submittedAnswer:
+                type: string
+              isCorrect:
+                type: boolean
+              score:
+                type: integer
+              submittedAt:
+                type: string
+                format: date-time
+
+    Recommendation:
+      type: object
+      required: [topic, reason]
+      properties:
+        topic:
+          $ref: '#/components/schemas/Topic'
+        reason:
+          type: string
+          example: Accuracy in Vectors is 60%. Targeted review recommended.
+
+    SimulationRequest:
+      type: object
+      required: [velocity, angle]
+      properties:
+        velocity:
+          type: number
+          example: 25.0
+          description: Initial velocity in m/s
+        angle:
+          type: number
+          example: 45.0
+          description: Launch angle in degrees
+        gravity:
+          type: number
+          default: 9.81
+          description: Gravitational acceleration in m/s^2
+
+    SimulationResponse:
+      type: object
+      required: [maxHeight, range, flightTime, trajectory]
+      properties:
+        maxHeight:
+          type: number
+          example: 15.93
+        range:
+          type: number
+          example: 63.71
+        flightTime:
+          type: number
+          example: 3.60
+        trajectory:
+          type: array
+          items:
+            type: object
+            properties:
+              t:
+                type: number
+              x:
+                type: number
+              y:
+                type: number
+
+    StudentMetric:
+      type: object
+      required: [id, username, email, solvedCount, accuracy, lastActive]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        solvedCount:
+          type: integer
+        accuracy:
+          type: integer
+        lastActive:
+          type: string
+          format: date-time
+

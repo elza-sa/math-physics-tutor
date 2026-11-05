@@ -1,0 +1,60 @@
+@startuml
+skinparam componentStyle uml2
+skinparam nodeBackgroundColor #F8FAFC
+skinparam nodeBorderColor #64748B
+
+node "Client Device" as Client <<device>> {
+  node "Web Browser" as Browser <<execution environment>> {
+    artifact "Web Components\n(HTML5, CSS3, JavaScript ES Modules)" as WC
+    artifact "Design System & Tokens\n(design-system.css)" as CSS
+    artifact "Bilingual Dictionary Engine\n(i18n.js / en.js / cs.js)" as I18N
+    artifact "Client Storage / Mock Engine\n(localStorage API)" as ClientDB
+  }
+}
+
+node "Docker Host / Server Environment" <<device>> {
+  node "Docker Engine" <<execution environment>> {
+
+    node "frontend-server" <<Docker container>> {
+      node "Nginx Web Server" as FrontSrv <<web server>> {
+        artifact "home.html, index.html" as HTML
+        artifact "Static Assets (JS, CSS, SVG)" as Assets
+      }
+    }
+
+    node "backend-server" <<Docker container>> {
+      node "API Gateway / Nginx Proxy" as BackSrv <<web server>>
+    }
+
+    node "app-service" <<Docker container>> {
+      node "Application Runtime (Node.js / PHP)" <<execution environment>> {
+        artifact "REST API Controller" as API
+        artifact "Pedagogical Logic & Validator" as Logic
+        artifact "AI Recommendation Service" as AIService
+      }
+    }
+
+    node "db-service" <<Docker container>> {
+      node "Database Server (MariaDB / PostgreSQL)" as DBServer <<database server>> {
+        database "math_physics_tutor" as DB
+      }
+    }
+
+    database "tutor_data_vol" as Vol <<Docker volume>>
+  }
+}
+
+node "External AI Provider (Optional)" <<device>> {
+  node "Live LLM API" as LLM <<cloud service>>
+}
+
+Browser --> FrontSrv : HTTP(S) :8080\nFetch static assets & pages
+Browser --> BackSrv : HTTP(S) :8081/api\nREST API calls
+BackSrv --> API : Proxy pass
+API --> Logic : Execute operations
+Logic --> DBServer : SQL queries :3306/:5432
+DBServer ..> Vol : Persistent database storage
+Logic --> AIService : Performance vector analysis
+AIService --> LLM : Optional chat completions (OpenAI/Anthropic)
+@enduml
+

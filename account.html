@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="page.account">My Learning Profile · Math-Physics Tutor</title>
+    <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/design-system.css">
+</head>
+<body class="layout">
+<app-header></app-header>
+
+<main class="main container page">
+    <h1 data-i18n="account.title">My Learning Profile</h1>
+
+    <section id="user-info" class="card stack-sm">
+        <h2 data-i18n="account.info">User Information</h2>
+        <dl class="summary">
+            <div><dt data-i18n="auth.email">Email</dt><dd id="info-email"></dd></div>
+            <div><dt data-i18n="auth.username">Username</dt><dd id="info-username"></dd></div>
+            <div><dt data-i18n="account.role">Role</dt><dd id="info-role"></dd></div>
+            <div><dt data-i18n="account.joined">Member Since</dt><dd id="info-joined"></dd></div>
+        </dl>
+    </section>
+
+    <section id="learning-stats" class="stack-sm">
+        <h2 data-i18n="account.stats">Learning Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-solved">0</div>
+                <div class="stat-label" data-i18n="account.statSolved">Exercises Solved</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-accuracy">0%</div>
+                <div class="stat-label" data-i18n="account.statAccuracy">Accuracy Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-points">0</div>
+                <div class="stat-label" data-i18n="account.statPoints">Mastery Points</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="history" class="stack-sm">
+        <div class="page-section__header">
+            <h2 data-i18n="account.history">Recent Practice History</h2>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th data-i18n="table.topic">Topic</th>
+                    <th data-i18n="table.problem">Problem</th>
+                    <th data-i18n="table.answer">Your Answer</th>
+                    <th data-i18n="table.status">Result</th>
+                    <th data-i18n="table.date">Date</th>
+                </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="recommendations" class="stack-sm">
+        <div class="page-section__header">
+            <h2 data-i18n="account.recommendations">AI Recommended Topics for You</h2>
+        </div>
+        <div id="recommendations-list" class="grid-3"></div>
+    </section>
+</main>
+
+<app-footer></app-footer>
+
+<script type="module" src="js/pages/account.js"></script>
+</body>
+</html>
+

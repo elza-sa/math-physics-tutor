@@ -1,0 +1,93 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity users {
+  * user_id : integer <<PK>>
+  --
+  * username : string
+  * email : string
+  * password : string
+  * role : enum('student', 'teacher', 'admin')
+  * created_at : datetime
+  updated_at : datetime
+}
+
+entity subjects {
+  * subject_id : integer <<PK>>
+  --
+  * name : string
+  * slug : string
+  description : text
+}
+
+entity topics {
+  * topic_id : integer <<PK>>
+  --
+  * subject_id : integer <<FK>>
+  * title : string
+  * difficulty : enum('beginner', 'intermediate', 'advanced')
+  summary : text
+}
+
+entity lessons {
+  * lesson_id : integer <<PK>>
+  --
+  * topic_id : integer <<FK>>
+  * title : string
+  * content : text
+  order_index : integer
+}
+
+entity exercises {
+  * exercise_id : integer <<PK>>
+  --
+  * topic_id : integer <<FK>>
+  * question_prompt : text
+  * difficulty : enum('beginner', 'intermediate', 'advanced')
+  * correct_answer : string
+  hint_text : text
+  explanation_text : text
+}
+
+entity progress {
+  * progress_id : integer <<PK>>
+  --
+  * user_id : integer <<FK>>
+  * topic_id : integer <<FK>>
+  * exercise_id : integer <<FK>>
+  * submitted_answer : string
+  * is_correct : boolean
+  * score : integer
+  * submitted_at : datetime
+}
+
+entity recommendations {
+  * recommendation_id : integer <<PK>>
+  --
+  * user_id : integer <<FK>>
+  * topic_id : integer <<FK>>
+  reason : text
+  * created_at : datetime
+}
+
+entity logs {
+  * log_id : integer <<PK>>
+  --
+  * user_id : integer <<FK>>
+  * action : string
+  details : text
+  * created_at : datetime
+}
+
+subjects ||--o{ topics
+topics ||--o{ lessons
+topics ||--o{ exercises
+users ||--o{ progress
+topics ||--o{ progress
+exercises ||--o{ progress
+users ||--o{ recommendations
+topics ||--o{ recommendations
+users ||--o{ logs
+@enduml
+

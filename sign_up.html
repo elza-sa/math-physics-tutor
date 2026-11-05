@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="page.signUp">Sign Up · Math-Physics Tutor</title>
+    <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/design-system.css">
+</head>
+<body class="layout">
+<app-header></app-header>
+
+<main class="main container">
+    <div class="card auth stack">
+        <h1 data-i18n="auth.signUpTitle">Create an Account</h1>
+
+        <form id="sign-up-form" class="stack" novalidate>
+            <div class="field">
+                <label class="field__label" for="username" data-i18n="auth.username">Username / Full Name</label>
+                <input id="username" class="input" type="text" autocomplete="name" required placeholder="Alex Novak">
+            </div>
+            <div class="field">
+                <label class="field__label" for="email" data-i18n="auth.email">Email Address</label>
+                <input id="email" class="input" type="email" autocomplete="email" required placeholder="name@example.com">
+            </div>
+            <div class="field">
+                <label class="field__label" for="password" data-i18n="auth.password">Password</label>
+                <input id="password" class="input" type="password" autocomplete="new-password" required minlength="6" placeholder="••••••••">
+            </div>
+            <div class="field">
+                <label class="field__label" for="role" data-i18n="auth.role">Role</label>
+                <select id="role" class="select" required>
+                    <option value="student" data-i18n="auth.roleStudent">Student</option>
+                    <option value="teacher" data-i18n="auth.roleTeacher">Teacher</option>
+                </select>
+            </div>
+
+            <div id="auth-error" role="alert" hidden></div>
+
+            <button type="submit" class="btn btn--lg">
+                <span data-icon="user-plus"></span><span data-i18n="auth.signUpBtn">Create Account</span>
+            </button>
+        </form>
+
+        <div class="auth__links">
+            <a href="sign_in.html" data-i18n="auth.haveAccount">Already have an account? Sign in</a>
+            <a href="home.html">← Back to Studio</a>
+        </div>
+    </div>
+</main>
+
+<app-footer></app-footer>
+
+<script type="module" src="js/pages/sign_up.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,9 @@
+# local secrets and dependencies
+.env
+docker/.env
+node_modules/
+.DS_Store
+Thumbs.db
+*.zip
+vendor/ai_math_tutor/.env
+vendor/ai_math_tutor/.env.prod
