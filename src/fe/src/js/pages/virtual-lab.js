@@ -258,3 +258,4 @@ document.addEventListener('langchange', () => {
 });
 
 initVirtualLab();
+

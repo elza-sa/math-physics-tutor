@@ -43,7 +43,7 @@ Alternatively, run in **standalone browser mode** without Docker by opening `hom
 | `js/` | Modular ES architecture (`main.js`, `api.js`, `config.js`, `mock-api.js`, `i18n.js`, `icons.js`, `utils.js`) |
 | `js/components/` | Custom Web Components (`<app-header>`, `<app-footer>`, `<app-modal>`) |
 | `js/pages/` | Page-specific controllers (`home.js`, `sign_in.js`, `account.js`, `dashboard.js`, `virtual-lab.js`) |
-| `js/i18n/` | Bilingual translation dictionaries (`en.js`, `cs.js`) |
+| `js/i18n/` | Multilingual translation dictionaries (`en.js`, `cs.js`, `lv.js`) |
 | `docker/` | Docker Compose, Nginx configurations, and PostgreSQL initialization schema |
 | `src/be/src/` | Node.js + Express REST API backend (`app.js`, `server.js`, `routes/`, `services/`, `test/`) |
 | `src/fe/src/` | Mirrored frontend source tree mounted by containerized servers |
@@ -83,11 +83,12 @@ docker compose -f docker\docker-compose.yaml up --build -d
 
 Open http://localhost:8080 (redirects to `home.html`).
 
-- `home.html` – Interactive studio, feature showcase, live problem solver card, curriculum catalog, FAQ, and contact information.
+- `home.html` – Interactive studio, feature showcase, live problem solver card, AI Tutor assistant (15 free questions), Skola 2030 curriculum catalog, FAQ, and contact information.
+- `formulas.html` – Mathematics & Physics Formula Reference with variable explanations, units, worked examples, official VIAA PDF links, and Pro (€5/month) unlock simulation.
 - `sign_in.html` – Authentication with instant 1-click demo account buttons.
 - `sign_up.html` – Registration with role selection (Student or Teacher).
 - `forgot_password.html` & `reset_password.html` – Password recovery workflow.
-- `account.html` – Student learning profile, mastery statistics cards, practice history, and AI recommended focus topics.
+- `account.html` – Student learning profile, mastery statistics cards, practice history, AI recommended focus topics, and Pro subscription/payment history.
 - `dashboard.html` – Instructor & Admin management console for topics, exercises, student accuracy analytics, and AI model recalibration.
 - `virtual_lab.html` – **Virtual Physics & Motion Lab** for real-time kinematic simulation, projectile trajectories, and vector analysis.
 

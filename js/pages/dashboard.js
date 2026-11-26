@@ -1,6 +1,7 @@
 import '../main.js';
 import { api } from '../api.js';
 import { t } from '../i18n.js';
+import { locTopic, locExercise } from '../curriculum-i18n.js';
 import { $, esc, formatDateTime, requireUser, showAlert, hideAlert, errorMessage } from '../utils.js';
 
 let currentUser = null;
@@ -26,10 +27,12 @@ async function renderTopics() {
     return;
   }
 
-  body.innerHTML = topics.map((tItem) => `
+  body.innerHTML = topics.map((tItem) => {
+    const loc = locTopic(tItem);
+    return `
     <tr>
       <td><span class="badge ${tItem.subject === 'math' ? 'badge--primary' : 'badge--warning'}">${esc(tItem.subject === 'math' ? t('practice.subjectMath') : t('practice.subjectPhysics'))}</span></td>
-      <td><strong>${esc(tItem.title)}</strong><br><small class="text-muted">${esc(tItem.summary)}</small></td>
+      <td><strong>${esc(loc.title)}</strong> <small class="text-muted">(${esc(loc.gradeLevel)})</small><br><small class="text-muted">${esc(loc.summary)}</small></td>
       <td><span class="badge">${esc(t(`diff.${tItem.difficulty}`))}</span></td>
       <td>${esc(tItem.lessonsCount)}</td>
       <td>
@@ -37,12 +40,13 @@ async function renderTopics() {
           <span data-icon="trash"></span>
         </button>
       </td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 
   // Update topic selector in exercise form
   const select = $('exercise-topic');
   if (select) {
-    select.innerHTML = topics.map((top) => `<option value="${esc(top.id)}">${esc(top.title)} (${esc(top.subject)})</option>`).join('');
+    select.innerHTML = topics.map((top) => `<option value="${esc(top.id)}">${esc(locTopic(top).title)} (${esc(top.subject === 'math' ? t('practice.subjectMath') : t('practice.subjectPhysics'))})</option>`).join('');
   }
 }
 
@@ -56,10 +60,13 @@ async function renderExercises() {
     return;
   }
 
-  body.innerHTML = exercises.map((ex) => `
+  body.innerHTML = exercises.map((ex) => {
+    const locEx = locExercise(ex);
+    const topicTitle = locTopic({ id: ex.topicId, title: ex.topicId }).title;
+    return `
     <tr>
-      <td>${esc(ex.topicId)}</td>
-      <td><strong>${esc(ex.prompt)}</strong><br><small class="text-muted">Hint: ${esc(ex.hint || '–')}</small></td>
+      <td>${esc(topicTitle)}</td>
+      <td><strong>${esc(locEx.prompt)}</strong><br><small class="text-muted">${esc(t('table.hint'))}: ${esc(locEx.hint || '–')}</small></td>
       <td><span class="badge">${esc(t(`diff.${ex.difficulty}`))}</span></td>
       <td><code>${esc(ex.correctAnswer)}</code></td>
       <td>
@@ -67,7 +74,8 @@ async function renderExercises() {
           <span data-icon="trash"></span>
         </button>
       </td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 }
 
 async function renderStudents() {

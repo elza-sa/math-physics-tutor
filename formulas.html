@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="page.formulas">Formula Reference · Math-Physics Tutor</title>
+    <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/design-system.css">
+</head>
+<body class="layout">
+<app-header></app-header>
+
+<main class="main container page">
+    <header class="stack-sm">
+        <div class="cluster" style="justify-content: space-between; align-items: center;">
+            <h1 data-i18n="formulas.title" style="margin: 0;">Mathematics & Physics Formula Reference</h1>
+            <span id="formulas-plan-badge" class="badge badge--warning" data-i18n="formulas.previewBadge">Free Preview</span>
+        </div>
+        <p class="text-muted" data-i18n="formulas.subtitle">
+            Comprehensive Skola 2030 formula sheet with clear explanations of every variable, unit, when to apply each formula, and worked examples.
+        </p>
+    </header>
+
+    <!-- Subscription Paywall Banner (shown when free user) -->
+    <section id="formulas-paywall" class="card stack-sm" style="border-left: 4px solid var(--color-warning);" hidden>
+        <div class="cluster" style="justify-content: space-between; align-items: center; gap: var(--space-4);">
+            <div class="stack-sm" style="flex: 1;">
+                <h2 style="margin: 0;" data-i18n="formulas.paywallTitle">Unlock Complete Formula Sheet & Explanations</h2>
+                <p class="text-muted" style="margin: 0;" data-i18n="formulas.paywallText">
+                    Free accounts can preview sample formulas. Upgrade to Pro (€5.00 / month) to unlock every Mathematics and Physics formula, variable breakdown, and worked example.
+                </p>
+            </div>
+            <button type="button" id="formulas-unlock-btn" class="btn btn--lg">
+                <span data-icon="card"></span><span data-i18n="formulas.unlockBtn">Unlock All Formulas — €5.00 / month</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="card stack">
+        <div class="field-row">
+            <div class="field">
+                <label class="field__label" for="formula-subject" data-i18n="curriculum.filterSubject">Subject</label>
+                <select id="formula-subject" class="select">
+                    <option value="all" data-i18n="curriculum.allSubjects">All Subjects</option>
+                    <option value="math" data-i18n="practice.subjectMath">Mathematics</option>
+                    <option value="physics" data-i18n="practice.subjectPhysics">Physics</option>
+                </select>
+            </div>
+            <div class="field">
+                <label class="field__label" for="formula-level" data-i18n="curriculum.filterGrade">Grade / Level</label>
+                <select id="formula-level" class="select">
+                    <option value="all" data-i18n="formulas.allLevels">All Levels</option>
+                    <option value="basic" data-i18n="formulas.levelBasic">Grades 1–9 (Basic School)</option>
+                    <option value="secondary1" data-i18n="formulas.levelSecondaryI">Secondary I (General)</option>
+                    <option value="secondary2" data-i18n="formulas.levelSecondaryII">Secondary II (Advanced)</option>
+                </select>
+            </div>
+        </div>
+        <div class="field">
+            <label class="field__label" for="formula-search"><span data-icon="search"></span></label>
+            <input id="formula-search" class="input" type="search" data-i18n-placeholder="formulas.searchPlaceholder" placeholder="Search formula, symbol, or topic...">
+        </div>
+    </section>
+
+    <!-- Formulas Grid -->
+    <section id="formulas-grid" class="formula-grid"></section>
+
+    <!-- Official VIAA PDF References -->
+    <section class="card stack-sm">
+        <h2 style="margin: 0;" data-i18n="formulas.officialRefs">Official VIAA Skola 2030 Formula Sheets (PDF Reference)</h2>
+        <div class="formula-refs">
+            <a class="btn btn--secondary btn--sm" href="https://www.viaa.gov.lv/lv/media/22287/download?attachment" target="_blank" rel="noopener">
+                <span data-icon="book"></span><span data-i18n="formulas.refMath9">Mathematics 9th Grade Formula Sheet (VIAA)</span>
+            </a>
+            <a class="btn btn--secondary btn--sm" href="https://www.viaa.gov.lv/lv/media/47933/download?attachment" target="_blank" rel="noopener">
+                <span data-icon="book"></span><span data-i18n="formulas.refMathSec">Mathematics Secondary Formula Sheet (VIAA)</span>
+            </a>
+            <a class="btn btn--secondary btn--sm" href="https://www.viaa.gov.lv/lv/media/22329/download?attachment" target="_blank" rel="noopener">
+                <span data-icon="atom"></span><span data-i18n="formulas.refPhys">Physics Formula Sheet & Constants (VIAA)</span>
+            </a>
+        </div>
+    </section>
+</main>
+
+<payment-modal id="payment-modal"></payment-modal>
+<app-footer></app-footer>
+
+<script type="module" src="js/pages/formulas.js"></script>
+</body>
+</html>
+

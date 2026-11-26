@@ -9,6 +9,9 @@ entity users {
   * email : string
   * password : string
   * role : enum('student', 'teacher', 'admin')
+  * plan : string
+  * ai_questions_used : integer
+  subscription_expires_at : datetime
   * created_at : datetime
   updated_at : datetime
 }
@@ -25,6 +28,7 @@ entity topics {
   * topic_id : integer <<PK>>
   --
   * subject_id : integer <<FK>>
+  * grade_level : string
   * title : string
   * difficulty : enum('beginner', 'intermediate', 'advanced')
   summary : text
@@ -80,6 +84,20 @@ entity logs {
   * created_at : datetime
 }
 
+entity payments {
+  * payment_id : integer <<PK>>
+  --
+  * user_id : integer <<FK>>
+  * plan : string
+  * amount_eur : decimal
+  * currency : string
+  * card_last4 : string
+  * card_holder : string
+  * status : string
+  * paid_at : datetime
+  * valid_until : datetime
+}
+
 subjects ||--o{ topics
 topics ||--o{ lessons
 topics ||--o{ exercises
@@ -89,5 +107,6 @@ exercises ||--o{ progress
 users ||--o{ recommendations
 topics ||--o{ recommendations
 users ||--o{ logs
+users ||--o{ payments
 @enduml
 

@@ -1,13 +1,15 @@
 import { DEFAULT_LANG } from './config.js';
 import en from './i18n/en.js';
 import cs from './i18n/cs.js';
+import lv from './i18n/lv.js';
 
 export const LANGUAGES = [
-  { code: 'cs', label: 'Česky' },
+  { code: 'lv', label: 'Latviešu' },
   { code: 'en', label: 'English' },
+  { code: 'cs', label: 'Česky' },
 ];
 
-const dictionaries = { en, cs };
+const dictionaries = { en, cs, lv };
 let lang = DEFAULT_LANG;
 
 export function initI18n() {

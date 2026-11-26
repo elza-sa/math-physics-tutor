@@ -34,6 +34,8 @@ tags:
     description: Student progress tracking and AI adaptive recommendations.
   - name: Simulation
     description: Virtual physics motion and kinematics simulation engine.
+  - name: Billing
+    description: Subscription status, €5/month simulated checkout, formula access, and 15-question AI quota.
   - name: Admin
     description: Instructor oversight, student analytics, and AI model calibration.
   - name: System
@@ -442,6 +444,90 @@ paths:
               schema:
                 $ref: '#/components/schemas/SimulationResponse'
 
+  /formulas:
+    get:
+      tags: [Billing]
+      summary: Retrieve formula sheet access status and catalog
+      operationId: getFormulas
+      security: []
+      responses:
+        '200':
+          description: Pro unlock flag and formula entries.
+
+  /ai/ask:
+    post:
+      tags: [Billing]
+      summary: Ask the AI tutor a question (15 free questions limit, unlimited for Pro)
+      operationId: askAiTutor
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question:
+                  type: string
+                lang:
+                  type: string
+                  enum: [lv, en, cs]
+      responses:
+        '200':
+          description: AI tutor response and updated quota counters.
+        '402':
+          description: Free quota of 15 AI questions exceeded (`quota_exceeded`).
+
+  /billing/status:
+    get:
+      tags: [Billing]
+      summary: Current subscription plan, AI quota, and payment history
+      operationId: getBillingStatus
+      security: []
+      responses:
+        '200':
+          description: Subscription and billing details.
+
+  /billing/checkout:
+    post:
+      tags: [Billing]
+      summary: Simulated €5.00/month Pro card checkout
+      operationId: subscribePro
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cardHolder, cardNumber, expiry, cvv]
+              properties:
+                cardHolder:
+                  type: string
+                cardNumber:
+                  type: string
+                expiry:
+                  type: string
+                cvv:
+                  type: string
+      responses:
+        '200':
+          description: Simulated payment approved and Pro plan activated for 30 days.
+        '400':
+          description: Invalid payment card details (`invalid_payment`).
+
+  /billing/cancel:
+    post:
+      tags: [Billing]
+      summary: Reset student subscription back to Free plan (demo)
+      operationId: cancelPro
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Subscription reset to free tier.
+
   /admin/students:
     get:
       tags: [Admin]
@@ -605,14 +691,17 @@ components:
       properties:
         id:
           type: string
-          example: vectors
+          example: math-7-9-equations
         subject:
           type: string
           enum: [math, physics]
           example: math
+        gradeLevel:
+          type: string
+          example: 7.–9. klase (Pamatskola)
         title:
           type: string
-          example: Vectors and Coordinate Geometry
+          example: Vienādojumi un nevienādības
         difficulty:
           type: string
           enum: [beginner, intermediate, advanced]

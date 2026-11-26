@@ -2,7 +2,7 @@ const { query } = require('../db');
 const { verifySession } = require('../services/tokens');
 const { unauthorized, forbidden } = require('../errors');
 
-const USER_COLS = 'user_id, username, email, role, created_at, updated_at';
+const USER_COLS = 'user_id, username, email, role, plan, ai_questions_used, subscription_expires_at, created_at, updated_at';
 
 // Loads req.user from the session cookie (null when not signed in or user no longer exists).
 async function loadUser(req, res, next) {

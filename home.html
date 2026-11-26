@@ -20,11 +20,14 @@
             <a href="#practice" class="btn btn--lg">
                 <span data-icon="target"></span><span data-i18n="nav.practice">Start Practicing</span>
             </a>
+            <a href="formulas.html" class="btn btn--lg btn--secondary">
+                <span data-icon="book"></span><span data-i18n="nav.formulas">Formulas</span>
+            </a>
             <a href="virtual_lab.html" class="btn btn--lg btn--secondary">
                 <span data-icon="atom"></span><span data-i18n="nav.lab">Virtual Lab</span>
             </a>
             <a href="#curriculum" class="btn btn--lg btn--ghost">
-                <span data-icon="book"></span><span data-i18n="nav.subjects">Explore Topics</span>
+                <span data-icon="layout"></span><span data-i18n="nav.subjects">Explore Topics</span>
             </a>
         </div>
     </section>
@@ -113,6 +116,44 @@
                 <ol id="solution-text"></ol>
             </div>
         </div>
+
+        <!-- AI Tutor Assistant (15 Free Questions -> €5/month Pro) -->
+        <div class="card problem-card stack" id="ai-tutor" style="margin-top: var(--space-6);">
+            <div class="cluster" style="justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0;"><span data-icon="sparkles"></span> <span data-i18n="ai.title">AI Tutor Assistant (Skola 2030)</span></h3>
+                <span id="ai-quota-badge" class="badge badge--warning">0 / 15</span>
+            </div>
+            <p class="text-sm text-muted" style="margin: 0;" data-i18n="ai.subtitle">
+                Ask a question about any math or physics concept, get step-by-step hints, or check your reasoning.
+            </p>
+
+            <div class="cluster">
+                <button type="button" class="btn btn--sm btn--secondary" data-ai-quick="1" data-i18n="ai.quickPrompt1">Quadratic formula steps</button>
+                <button type="button" class="btn btn--sm btn--secondary" data-ai-quick="2" data-i18n="ai.quickPrompt2">Newton's 2nd law & friction</button>
+                <button type="button" class="btn btn--sm btn--secondary" data-ai-quick="3" data-i18n="ai.quickPrompt3">Ohm's law & circuits</button>
+            </div>
+
+            <div id="ai-chat-log" class="ai-chat-log" aria-live="polite"></div>
+
+            <div id="ai-paywall-alert" class="alert alert--warning stack-sm" hidden>
+                <strong data-i18n="ai.quotaReachedTitle">Free AI Question Limit Reached (15 / 15)</strong>
+                <p style="margin: 0;" data-i18n="ai.quotaReachedText">
+                    You have used all 15 free AI questions. Subscribe to the Pro Monthly Plan (€5.00/month) for unlimited AI tutoring and full access to all formula sheets.
+                </p>
+                <div>
+                    <button type="button" id="ai-upgrade-btn" class="btn btn--sm">
+                        <span data-icon="card"></span><span data-i18n="ai.upgradeBtn">Unlock Pro (€5.00 / month)</span>
+                    </button>
+                </div>
+            </div>
+
+            <form id="ai-ask-form" class="cluster" style="align-items: stretch;" novalidate>
+                <input id="ai-question-input" class="input" style="flex: 1;" required data-i18n-placeholder="ai.placeholder" placeholder="Ask the AI tutor...">
+                <button type="submit" id="ai-ask-btn" class="btn">
+                    <span data-icon="send"></span><span data-i18n="ai.askBtn">Ask AI</span>
+                </button>
+            </form>
+        </div>
     </section>
 
     <section class="container section" id="about">
@@ -129,11 +170,28 @@
         <p class="text-muted text-center" style="margin-bottom: var(--space-6);" data-i18n="curriculum.subtitle">
             Explore secondary and introductory university curriculum topics.
         </p>
+        <div class="card stack-sm" style="margin-bottom: var(--space-4);">
+            <div class="field-row">
+                <div class="field">
+                    <label class="field__label" for="curriculum-filter-subject" data-i18n="curriculum.filterSubject">Subject</label>
+                    <select id="curriculum-filter-subject" class="select">
+                        <option value="all" data-i18n="curriculum.allSubjects">All Subjects</option>
+                        <option value="math" data-i18n="practice.subjectMath">Mathematics</option>
+                        <option value="physics" data-i18n="practice.subjectPhysics">Physics</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="curriculum-filter-grade" data-i18n="curriculum.filterGrade">Grade / Level</label>
+                    <select id="curriculum-filter-grade" class="select"></select>
+                </div>
+            </div>
+        </div>
         <div class="table-wrap">
             <table class="table">
                 <thead>
                 <tr>
                     <th data-i18n="table.subject">Subject</th>
+                    <th data-i18n="table.grade">Grade / Level</th>
                     <th data-i18n="table.topic">Topic</th>
                     <th data-i18n="table.difficulty">Difficulty</th>
                     <th data-i18n="table.lessonsCount">Lessons</th>
@@ -170,12 +228,13 @@
         <div class="card text-center" style="max-width: 36rem; margin: 0 auto;">
             <p class="text-muted" data-i18n="contact.text">Questions about curriculum integration, research collaboration, or technical feedback?</p>
             <p data-i18n-html="contact.details">
-                Department of Information Technology, University of Pardubice (UPCE)<br>Email: tutor@upce.cz · info@tutor.example
+                Math-Physics Tutor Curriculum Team<br>Email: support@tutor.example · info@tutor.example
             </p>
         </div>
     </section>
 </main>
 
+<payment-modal id="payment-modal"></payment-modal>
 <app-footer></app-footer>
 
 <script type="module" src="js/pages/home.js"></script>

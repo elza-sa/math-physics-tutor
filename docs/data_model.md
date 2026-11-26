@@ -5,6 +5,9 @@ attributes:
   - email: string
   - password: string
   - role: enum('student', 'teacher', 'admin')
+  - plan: string ('free', 'pro')
+  - ai_questions_used: integer
+  - subscription_expires_at: datetime
   - created_at: datetime
   - updated_at: datetime
 
@@ -19,6 +22,7 @@ table: topics
 attributes:
   - topic_id: integer
   - subject_id: integer
+  - grade_level: string
   - title: string
   - difficulty: enum('beginner', 'intermediate', 'advanced')
   - summary: text
@@ -68,6 +72,19 @@ attributes:
   - details: text
   - created_at: datetime
 
+table: payments
+attributes:
+  - payment_id: integer
+  - user_id: integer
+  - plan: string
+  - amount_eur: decimal
+  - currency: string
+  - card_last4: string
+  - card_holder: string
+  - status: string
+  - paid_at: datetime
+  - valid_until: datetime
+
 relationships:
   - topics.subject_id -> subjects.subject_id
   - lessons.topic_id -> topics.topic_id
@@ -78,4 +95,5 @@ relationships:
   - recommendations.user_id -> users.user_id
   - recommendations.topic_id -> topics.topic_id
   - logs.user_id -> users.user_id
+  - payments.user_id -> users.user_id
 

@@ -10,7 +10,7 @@
 - **Guided problem solving & instant feedback.** Enable learners to practice problems with instantaneous answer evaluation, gradual hint revelation, and worked symbolic step-by-step solutions following the pedagogical principle: *hint → plan → symbolic steps → check*.
 - **Adaptive AI recommendations.** Automatically diagnose student performance and error patterns to identify conceptual weak spots and recommend tailored practice exercises and review lessons.
 - **Role-based collaboration.** Provide specialized interfaces for **Students** (practice, study, progress tracking), **Teachers** (content authoring, curriculum management, exercise creation, class analytics), and **Administrators** (user management, system configuration, AI engine supervision).
-- **Bilingual & accessible design.** Deliver full multilingual support (English and Czech) with a responsive, modern design system complying with accessibility standards (WCAG 2.1 AA).
+- **Multilingual & accessible design.** Deliver full multilingual support (Latvian, English, and Czech) with a responsive, modern design system complying with accessibility standards (WCAG 2.1 AA).
 
 **Benefits**
 
@@ -52,8 +52,9 @@ The platform encompasses the full learning lifecycle: registration and authentic
 - **FR-15:** Teachers and Administrators shall be able to monitor student activity, average test scores, and exercise attempts.
 - **FR-16:** Administrators shall be able to trigger AI recommendation recalibrations and manage system caches.
 
-**Localization**
-- **FR-17:** The application shall be fully bilingual (English and Czech), allowing seamless on-the-fly language switching across all pages and dialogs.
+**Localization & Subscription**
+- **FR-17:** The application shall support Latvian, English, and Czech (`lv`, `en`, `cs`), allowing seamless on-the-fly language switching across all pages and dialogs.
+- **FR-18:** The platform shall provide a Formula Reference page (`formulas.html`) aligned with VIAA Skola 2030 sheets, and simulate a Pro Monthly Plan (€5.00/month) unlocking full formula explanations and unlimited AI Tutor questions beyond the 15-question free tier.
 
 ### Non-functional requirements
 

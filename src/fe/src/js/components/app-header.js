@@ -21,8 +21,9 @@ class AppHeader extends HTMLElement {
     const items = [
       link('home.html', 'home', 'nav.home'),
       link('home.html#practice', 'target', 'nav.practice'),
+      link('formulas.html', 'book', 'nav.formulas'),
       link('virtual_lab.html', 'atom', 'nav.lab'),
-      link('home.html#curriculum', 'book', 'nav.subjects'),
+      link('home.html#curriculum', 'layout', 'nav.subjects'),
     ];
 
     if (!user) {

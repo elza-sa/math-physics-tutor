@@ -121,3 +121,39 @@ test('authorization: instructor-only endpoints reject normal students', async ()
   assert.ok(Array.isArray(adminOk.body));
 });
 
+test('billing & AI quota: 15 free AI questions then 402 until €5/mo checkout', async () => {
+  const c = new Client();
+  const email = `quota_${run}@test.local`.toLowerCase();
+  const signUp = await c.call('POST', '/auth/sign-up', {
+    body: { email, username: `quota_${run}`, password: 'password123', role: 'student' },
+  });
+  assert.equal(signUp.status, 201);
+  await c.signIn(email, 'password123');
+
+  const initialStatus = await c.call('GET', '/billing/status');
+  assert.equal(initialStatus.status, 200);
+  assert.equal(initialStatus.body.isPro, false);
+  assert.equal(initialStatus.body.aiQuestionsLimit, 15);
+
+  for (let i = 1; i <= 15; i++) {
+    const ask = await c.call('POST', '/ai/ask', { body: { question: `Question ${i}`, lang: 'lv' } });
+    assert.equal(ask.status, 200);
+    assert.equal(ask.body.aiQuestionsUsed, i);
+  }
+
+  const overLimit = await c.call('POST', '/ai/ask', { body: { question: 'Question 16', lang: 'lv' } });
+  assert.equal(overLimit.status, 402);
+  assert.equal(overLimit.body.code, 'quota_exceeded');
+
+  const checkout = await c.call('POST', '/billing/checkout', {
+    body: { cardHolder: 'Test User', cardNumber: '4242 4242 4242 4242', expiry: '12/28', cvv: '424' },
+  });
+  assert.equal(checkout.status, 200);
+  assert.equal(checkout.body.subscription.isPro, true);
+  assert.equal(checkout.body.payment.amountEur, 5);
+
+  const afterPro = await c.call('POST', '/ai/ask', { body: { question: 'Question 16 unlocked', lang: 'lv' } });
+  assert.equal(afterPro.status, 200);
+  assert.equal(afterPro.body.isPro, true);
+});
+

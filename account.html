@@ -67,8 +67,50 @@
         </div>
         <div id="recommendations-list" class="grid-3"></div>
     </section>
+
+    <section id="subscription" class="card stack">
+        <div class="page-section__header" style="margin-bottom: 0;">
+            <h2 data-i18n="billing.title">Subscription & Billing</h2>
+            <span id="billing-plan-badge" class="badge badge--warning">Free</span>
+        </div>
+
+        <dl class="summary">
+            <div><dt data-i18n="billing.currentPlan">Current Plan</dt><dd id="billing-plan-name"></dd></div>
+            <div><dt data-i18n="billing.aiUsage">AI Questions Used</dt><dd id="billing-ai-usage"></dd></div>
+            <div><dt data-i18n="billing.formulasAccess">Formula Sheet Access</dt><dd id="billing-formulas-access"></dd></div>
+            <div id="billing-valid-row" hidden><dt data-i18n="billing.validUntil">Valid Until</dt><dd id="billing-valid-until"></dd></div>
+        </dl>
+
+        <div class="cluster">
+            <button type="button" id="account-upgrade-btn" class="btn">
+                <span data-icon="card"></span><span data-i18n="billing.upgradeBtn">Upgrade to Pro — €5.00 / month</span>
+            </button>
+            <button type="button" id="account-cancel-btn" class="btn btn--secondary" hidden>
+                <span data-i18n="billing.cancelBtn">Reset to Free Plan (Demo)</span>
+            </button>
+        </div>
+
+        <div class="stack-sm">
+            <h3 style="margin: 0;" data-i18n="billing.historyTitle">Payment History</h3>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th data-i18n="billing.colDate">Date</th>
+                        <th data-i18n="billing.colPlan">Plan</th>
+                        <th data-i18n="billing.colAmount">Amount</th>
+                        <th data-i18n="billing.colCard">Card</th>
+                        <th data-i18n="billing.colStatus">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="billing-history-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </main>
 
+<payment-modal id="payment-modal"></payment-modal>
 <app-footer></app-footer>
 
 <script type="module" src="js/pages/account.js"></script>

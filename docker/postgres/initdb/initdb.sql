@@ -10,13 +10,16 @@ CREATE TYPE difficulty_level AS ENUM ('beginner', 'intermediate', 'advanced');
 -- Users table
 CREATE TABLE users
 (
-    user_id    SERIAL PRIMARY KEY,
-    username   VARCHAR(255) NOT NULL UNIQUE,
-    email      VARCHAR(255) NOT NULL UNIQUE,
-    password   VARCHAR(255) NOT NULL,
-    role       user_role    NOT NULL DEFAULT 'student',
-    created_at TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP
+    user_id                 SERIAL PRIMARY KEY,
+    username                VARCHAR(255) NOT NULL UNIQUE,
+    email                   VARCHAR(255) NOT NULL UNIQUE,
+    password                VARCHAR(255) NOT NULL,
+    role                    user_role    NOT NULL DEFAULT 'student',
+    plan                    VARCHAR(50)  NOT NULL DEFAULT 'free',
+    ai_questions_used       INTEGER      NOT NULL DEFAULT 0,
+    subscription_expires_at TIMESTAMPTZ,
+    created_at              TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at              TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Subjects table
@@ -33,6 +36,7 @@ CREATE TABLE topics
 (
     topic_id      VARCHAR(100) PRIMARY KEY,
     subject_id    INTEGER NOT NULL REFERENCES subjects (subject_id) ON DELETE CASCADE,
+    grade_level   VARCHAR(150) NOT NULL DEFAULT 'Skola 2030',
     title         VARCHAR(255) NOT NULL,
     difficulty    difficulty_level NOT NULL DEFAULT 'intermediate',
     lessons_count INTEGER NOT NULL DEFAULT 4,
@@ -84,12 +88,28 @@ CREATE TABLE recommendations
     created_at        TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Simulated subscription payments table
+CREATE TABLE payments
+(
+    payment_id   SERIAL PRIMARY KEY,
+    user_id      INTEGER NOT NULL REFERENCES users (user_id) ON DELETE CASCADE,
+    plan         VARCHAR(50) NOT NULL DEFAULT 'pro_monthly',
+    amount_eur   NUMERIC(6, 2) NOT NULL DEFAULT 5.00,
+    currency     VARCHAR(10) NOT NULL DEFAULT 'EUR',
+    card_last4   VARCHAR(4) NOT NULL,
+    card_holder  VARCHAR(255) NOT NULL,
+    status       VARCHAR(50) NOT NULL DEFAULT 'paid',
+    paid_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    valid_until  TIMESTAMPTZ NOT NULL
+);
+
 -- Indexes
 CREATE INDEX idx_topics_subject_id ON topics (subject_id);
 CREATE INDEX idx_exercises_topic_id ON exercises (topic_id);
 CREATE INDEX idx_progress_user_id ON progress (user_id);
 CREATE INDEX idx_progress_topic_id ON progress (topic_id);
 CREATE INDEX idx_recommendations_user_id ON recommendations (user_id);
+CREATE INDEX idx_payments_user_id ON payments (user_id);
 
 -- Application role with restricted DML privileges
 CREATE ROLE tutor_user_app LOGIN PASSWORD 'tutor_user_pwd';

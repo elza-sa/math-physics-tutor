@@ -6,25 +6,32 @@ content:
       - nav:
           - language switcher (icon globe - modal window)
               - language options:
-                  - Česky
+                  - Latviešu
                   - English
+                  - Česky
           - hamburger menu (icon bars - open drawer from left)
               - menu for anonymous:
                   - Home
                   - Practice
+                  - Formulas
                   - Virtual Lab
+                  - Curriculum
                   - Sign in
                   - Sign up
               - menu for student:
                   - Home
                   - Practice
+                  - Formulas
                   - Virtual Lab
+                  - Curriculum
                   - My Learning (account)
                   - Sign out
               - menu for teacher / admin:
                   - Home
                   - Practice
+                  - Formulas
                   - Virtual Lab
+                  - Curriculum
                   - My Learning (account)
                   - Dashboard (management)
                   - Sign out

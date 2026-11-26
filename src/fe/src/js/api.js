@@ -60,6 +60,13 @@ export const api = {
   // Simulation
   simulateKinematics: (data) => request('POST', '/simulation/simulate', data),
 
+  // Formulas, AI Tutor & Billing
+  getFormulas: () => request('GET', '/formulas'),
+  askAiTutor: (data) => request('POST', '/ai/ask', data),
+  getBillingStatus: () => request('GET', '/billing/status'),
+  subscribePro: (data) => request('POST', '/billing/checkout', data),
+  cancelPro: () => request('POST', '/billing/cancel'),
+
   // Admin & Instructor management
   getStudentAnalytics: () => request('GET', '/admin/students'),
   recalibrateAI: () => request('POST', '/admin/ai/recalibrate'),
