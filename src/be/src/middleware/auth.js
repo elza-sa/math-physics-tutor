@@ -25,5 +25,10 @@ function requireInstructor(req, res, next) {
   return next(req.user.role === 'teacher' || req.user.role === 'admin' ? undefined : forbidden());
 }
 
-module.exports = { loadUser, requireAuth, requireInstructor, USER_COLS };
+function requireAdmin(req, res, next) {
+  if (!req.user) return next(unauthorized());
+  return next(req.user.role === 'admin' ? undefined : forbidden());
+}
+
+module.exports = { loadUser, requireAuth, requireInstructor, requireAdmin, USER_COLS };
 

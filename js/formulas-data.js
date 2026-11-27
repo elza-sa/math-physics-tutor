@@ -1,8 +1,11 @@
-// Skola 2030 / VIAA-aligned Mathematics and Physics formula catalog with explanations,
-// variable legends, units, and worked mini-examples in LV, EN, and CS.
+// Skola 2030 / VIAA-aligned Mathematics and Physics formula catalog.
+// Each formula includes:
+// - variables ("Kas ir kas")
+// - whenToUse ("Kad izmanto vislabāk")
+// - watchOut ("Kam jāpievērš uzmanība")
+// - example ("Soli pa solim piemērs")
 
 export const FORMULAS = [
-  // ---------- MATHEMATICS: BASIC SCHOOL (1.-9. klase) ----------
   {
     id: 'math-percent',
     subject: 'math',
@@ -11,20 +14,25 @@ export const FORMULAS = [
     category: { lv: 'Procenti un proporcijas', en: 'Percentages & Proportions', cs: 'Procenta a úměry' },
     title: { lv: 'Procentu aprēķināšana', en: 'Percentage Calculation', cs: 'Výpočet procent' },
     expression: 'p = (daļa / veselais) · 100%',
-    meaning: {
-      lv: 'Parāda, cik simtdaļu no veselā lieluma veido tā daļa. Izmanto atlaidēs, koncentrācijās, pieaugumā un statistikā.',
-      en: 'Expresses how many hundredths of a whole quantity a given part represents. Used for discounts, growth rates, and concentrations.',
-      cs: 'Vyjadřuje, kolik setin celku tvoří daná část. Používá se u slev, nárůstů a koncentrací.',
-    },
     variables: {
       lv: 'p — procentuālais lielums (%); daļa — meklējamā vai dotā daļa; veselais — bāzes lielums (100%).',
       en: 'p — percentage (%); part — portion of the whole; whole — base quantity (100%).',
       cs: 'p — procentní hodnota (%); část — dílčí hodnota; celek — základní veličina (100 %).',
     },
+    whenToUse: {
+      lv: 'Atlaides, pieaugums, šķīdumu koncentrācija un tekstuāli uzdevumi par daļu no kopējā.',
+      en: 'Discounts, growth/decrease rates, concentrations, and part-of-whole word problems.',
+      cs: 'Slevy, nárůsty, koncentrace roztoků a slovní úlohy na část celku.',
+    },
+    watchOut: {
+      lv: 'Bāzes lielums (100%) vienmēr ir tas, ar ko salīdzina. Pēc 20% atlaides un 20% pieauguma neatgriežas sākotnējā cena!',
+      en: 'The 100% base is always the reference value you compare against. A 20% drop followed by a 20% rise does not restore the original value.',
+      cs: 'Základ (100 %) je vždy hodnota, ke které vztahujeme změnu. Pokles o 20 % a následný růst o 20 % nevrátí původní cenu.',
+    },
     example: {
-      lv: 'No 25 skolēniem 15 apmeklē pulciņu: p = (15 / 25) · 100% = 60%.',
-      en: '15 out of 25 students attend a club: p = (15 / 25) · 100% = 60%.',
-      cs: 'Z 25 žáků chodí 15 do kroužku: p = (15 / 25) · 100 % = 60 %.',
+      lv: '1) No 25 skolēniem 15 apmeklē pulciņu.\n2) p = (15 / 25) · 100% = 0,6 · 100% = 60%.',
+      en: '1) 15 out of 25 students attend a club.\n2) p = (15 / 25) · 100% = 0.6 · 100% = 60%.',
+      cs: '1) Z 25 žáků chodí 15 do kroužku.\n2) p = (15 / 25) · 100 % = 60 %.',
     },
   },
   {
@@ -35,20 +43,25 @@ export const FORMULAS = [
     category: { lv: 'Planimetrija', en: 'Plane Geometry', cs: 'Planimetrie' },
     title: { lv: 'Pitagora teorēma', en: 'Pythagorean Theorem', cs: 'Pythagorova věta' },
     expression: 'a² + b² = c²',
-    meaning: {
-      lv: 'Jebkurā taisnleņķa trijstūrī katešu kvadrātu summa ir vienāda ar hipotenūzas kvadrātu. Izmanto attālumu un vektoru moduļu atrašanai.',
-      en: 'In any right-angled triangle, the sum of the squares of the two legs equals the square of the hypotenuse.',
-      cs: 'V každém pravoúhlém trojúhelníku se součet čtverců odvěsen rovná čtverci přepony.',
-    },
     variables: {
-      lv: 'a, b — katetes (malas pie taisnā leņķa); c — hipotenūza (garākā mala pret 90° leņķi).',
+      lv: 'a, b — katetes (malas pie 90° leņķa); c — hipotenūza (garākā mala pret 90° leņķi).',
       en: 'a, b — legs adjacent to the 90° angle; c — hypotenuse opposite the 90° angle.',
-      cs: 'a, b — odvěsny (strany u pravého úhlu); c — přepona (nejdelší strana proti 90°).',
+      cs: 'a, b — odvěsny (u pravého úhlu); c — přepona (nejdelší strana proti 90°).',
+    },
+    whenToUse: {
+      lv: 'Kad taisnleņķa trijstūrī zināmas divas malas un jāatrod trešā, vai jāaprēķina vektora garums / attālums koordinātās.',
+      en: 'When two sides of a right triangle are known and you need the third, or for vector magnitudes and coordinate distances.',
+      cs: 'Když známe dvě strany pravoúhlého trojúhelníku nebo hledáme velikost vektoru či vzdálenost bodů.',
+    },
+    watchOut: {
+      lv: 'Der TIKAI taisnleņķa trijstūrī! Pārliecinies, ka c vienmēr ir hipotenūza (pret 90°), nevis jebkura mala.',
+      en: 'Valid ONLY for right-angled triangles! Always verify that c is the hypotenuse (opposite 90°).',
+      cs: 'Platí POUZE pro pravoúhlý trojúhelník! Ujisti se, že c je vždy přepona.',
     },
     example: {
-      lv: 'Ja a = 3 cm un b = 4 cm, tad c = √(3² + 4²) = √25 = 5 cm.',
-      en: 'If a = 3 cm and b = 4 cm, then c = √(3² + 4²) = √25 = 5 cm.',
-      cs: 'Pokud a = 3 cm a b = 4 cm, pak c = √(3² + 4²) = √25 = 5 cm.',
+      lv: '1) Katetes a = 6 cm, b = 8 cm.\n2) c² = 6² + 8² = 36 + 64 = 100.\n3) c = √100 = 10 cm.',
+      en: '1) Legs a = 6 cm, b = 8 cm.\n2) c² = 6² + 8² = 100.\n3) c = √100 = 10 cm.',
+      cs: '1) Odvěsny a = 6 cm, b = 8 cm.\n2) c² = 36 + 64 = 100.\n3) c = 10 cm.',
     },
   },
   {
@@ -59,20 +72,25 @@ export const FORMULAS = [
     category: { lv: 'Algebra', en: 'Algebra', cs: 'Algebra' },
     title: { lv: 'Saīsinātās reizināšanas formulas', en: 'Algebraic Identities (Squares)', cs: 'Vzorce pro mocniny dvojčlenu' },
     expression: '(a ± b)² = a² ± 2ab + b²  |  a² − b² = (a − b)(a + b)',
-    meaning: {
-      lv: 'Ļauj ātri kāpināt divlocekli kvadrātā vai sadalīt kvadrātu starpību reizinātājos, vienkāršojot algebriskas daļas un vienādojumus.',
-      en: 'Expands binomial squares or factors differences of squares without full term-by-term multiplication.',
-      cs: 'Umožňuje rychle umocnit dvojčlen nebo rozložit rozdíl čtverců na součin.',
-    },
     variables: {
-      lv: 'a, b — jebkuri skaitļi vai algebriskas izteiksmes.',
-      en: 'a, b — any real numbers or algebraic expressions.',
-      cs: 'a, b — libovolná čísla nebo algebraické výrazy.',
+      lv: 'a, b — jebkuri reāli skaitļi, mainīgie vai algebriskas izteiksmes.',
+      en: 'a, b — any real numbers, variables, or algebraic expressions.',
+      cs: 'a, b — libovolná reálná čísla nebo algebraické výrazy.',
+    },
+    whenToUse: {
+      lv: 'Algebrisku daļu saīsināšanā, kvadrātvienādojumu risināšanā un skaitlisku aprēķinu vienkāršošanā bez kalkulatora.',
+      en: 'Simplifying algebraic fractions, factoring expressions, and mental math without a calculator.',
+      cs: 'Zkracování lomených výrazů, rozklad na součin a rychlé výpočty bez kalkulačky.',
+    },
+    watchOut: {
+      lv: 'Biežākā kļūda: (a + b)² ≠ a² + b²! Neaizmirsti vidējo locekli ±2ab.',
+      en: 'Classic trap: (a + b)² ≠ a² + b²! Never drop the middle term ±2ab.',
+      cs: 'Nejčastější chyba: (a + b)² ≠ a² + b²! Nezapomeň na prostřední člen ±2ab.',
     },
     example: {
-      lv: '(x + 3)² = x² + 6x + 9;  x² − 16 = (x − 4)(x + 4).',
-      en: '(x + 3)² = x² + 6x + 9;  x² − 16 = (x − 4)(x + 4).',
-      cs: '(x + 3)² = x² + 6x + 9;  x² − 16 = (x − 4)(x + 4).',
+      lv: '1) (10 − 3)(10 + 3) = 10² − 3².\n2) 100 − 9 = 91.',
+      en: '1) (10 − 3)(10 + 3) = 10² − 3².\n2) 100 − 9 = 91.',
+      cs: '1) (10 − 3)(10 + 3) = 10² − 3².\n2) 100 − 9 = 91.',
     },
   },
   {
@@ -83,20 +101,25 @@ export const FORMULAS = [
     category: { lv: 'Vienādojumi', en: 'Equations', cs: 'Rovnice' },
     title: { lv: 'Kvadrātvienādojuma sakņu formula un Vjeta teorēma', en: 'Quadratic Formula & Vieta’s Formulas', cs: 'Kvadratická rovnice a Viètovy vztahy' },
     expression: 'D = b² − 4ac  |  x₁,₂ = (−b ± √D) / (2a)  |  x₁ + x₂ = −b/a,  x₁·x₂ = c/a',
-    meaning: {
-      lv: 'Nosaka kvadrātvienādojuma ax² + bx + c = 0 sakņu skaitu (D > 0: divas saknes; D = 0: viena; D < 0: nav reālu sakņu) un ļauj tās aprēķināt.',
-      en: 'Finds the real roots of ax² + bx + c = 0. Discriminant D determines whether there are 2, 1, or 0 real solutions.',
-      cs: 'Určuje kořeny kvadratické rovnice ax² + bx + c = 0; diskriminant D rozhoduje o počtu reálných řešení.',
-    },
     variables: {
-      lv: 'a, b, c — koeficienti (a ≠ 0); D — diskriminants; x₁, x₂ — vienādojuma saknes.',
-      en: 'a, b, c — coefficients (a ≠ 0); D — discriminant; x₁, x₂ — roots.',
-      cs: 'a, b, c — koeficienty (a ≠ 0); D — diskriminant; x₁, x₂ — kořeny rovnice.',
+      lv: 'a, b, c — koeficienti vienādojumā ax² + bx + c = 0 (a ≠ 0); D — diskriminants; x₁, x₂ — saknes.',
+      en: 'a, b, c — coefficients in ax² + bx + c = 0 (a ≠ 0); D — discriminant; x₁, x₂ — roots.',
+      cs: 'a, b, c — koeficienty rovnice ax² + bx + c = 0 (a ≠ 0); D — diskriminant; x₁, x₂ — kořeny.',
+    },
+    whenToUse: {
+      lv: 'Jebkura pilna kvadrātvienādojuma ax² + bx + c = 0 atrisināšanai un parabolas krustpunktu ar x asi atrašanai.',
+      en: 'Solving any quadratic equation ax² + bx + c = 0 and finding x-intercepts of a parabola.',
+      cs: 'Řešení libovolné kvadratické rovnice a hledání průsečíků paraboly s osou x.',
+    },
+    watchOut: {
+      lv: 'Pirms aprēķina vienmēr pārnes visus locekļus uz vienu pusi (= 0) un uzmanīgi ievēro zīmes! Ja D < 0, reālu sakņu nav.',
+      en: 'Always move all terms to one side (= 0) first and watch negative signs on b and c! If D < 0, there are no real roots.',
+      cs: 'Vždy nejprve převeď vše na jednu stranu (= 0) a hlídej znaménka! Pro D < 0 nemá rovnice reálné kořeny.',
     },
     example: {
-      lv: 'x² − 5x + 6 = 0: D = 25 − 24 = 1 ⇒ x₁ = 2, x₂ = 3 (pārbaude: 2+3=5, 2·3=6).',
-      en: 'x² − 5x + 6 = 0: D = 25 − 24 = 1 ⇒ x₁ = 2, x₂ = 3 (check: 2+3=5, 2·3=6).',
-      cs: 'x² − 5x + 6 = 0: D = 25 − 24 = 1 ⇒ x₁ = 2, x₂ = 3 (zkouška: 2+3=5, 2·3=6).',
+      lv: '1) x² − 5x + 6 = 0 (a=1, b=−5, c=6).\n2) D = (−5)² − 4·1·6 = 1.\n3) x₁ = (5−1)/2 = 2, x₂ = (5+1)/2 = 3.',
+      en: '1) x² − 5x + 6 = 0 (a=1, b=−5, c=6).\n2) D = 25 − 24 = 1.\n3) x₁ = 2, x₂ = 3.',
+      cs: '1) x² − 5x + 6 = 0.\n2) D = 25 − 24 = 1.\n3) x₁ = 2, x₂ = 3.',
     },
   },
   {
@@ -107,20 +130,25 @@ export const FORMULAS = [
     category: { lv: 'Funkcijas', en: 'Functions', cs: 'Funkce' },
     title: { lv: 'Lineāra funkcija un taisnes slīpums', en: 'Linear Function & Slope', cs: 'Lineární funkce a směrnice přímky' },
     expression: 'y = kx + b  |  k = (y₂ − y₁) / (x₂ − x₁)',
-    meaning: {
-      lv: 'Apraksta vienmērīgu izmaiņu (grafiks ir taisne). k nosaka kāpumu/kritumu, bet b — krustpunktu ar y asi.',
-      en: 'Models constant rate of change as a straight line. Slope k gives steepness; b is the y-intercept.',
-      cs: 'Popisuje rovnoměrnou změnu jako přímku. Směrnice k udává sklon, b průsečík s osou y.',
-    },
     variables: {
-      lv: 'k — virziena (slīpuma) koeficients; b — brīvais loceklis; (x₁; y₁), (x₂; y₂) — taisnes punkti.',
-      en: 'k — slope; b — y-intercept; (x₁, y₁), (x₂, y₂) — two points on the line.',
-      cs: 'k — směrnice přímky; b — absolutní člen; (x₁, y₁), (x₂, y₂) — body na přímce.',
+      lv: 'k — virziena (slīpuma) koeficients; b — brīvais loceklis (y vērtība pie x=0); (x₁; y₁), (x₂; y₂) — punkti.',
+      en: 'k — slope; b — y-intercept; (x₁, y₁), (x₂, y₂) — two distinct points on the line.',
+      cs: 'k — směrnice přímky; b — absolutní člen; (x₁, y₁), (x₂, y₂) — dva body přímky.',
+    },
+    whenToUse: {
+      lv: 'Vienmērīgas izmaiņas aprakstīšanai, taisnes vienādojuma sastādīšanai caur diviem punktiem un paralēlu/perpendikulāru taišņu noteikšanai.',
+      en: 'Modeling constant rates of change, finding a line equation through two points, and checking parallel lines.',
+      cs: 'Popis rovnoměrné změny, sestavení rovnice přímky ze dvou bodů.',
+    },
+    watchOut: {
+      lv: 'Skaitītājā un saucējā atņem punktus tajā pašā secībā! Ja x₂ = x₁, taisne ir vertikāla un k neeksistē.',
+      en: 'Subtract coordinates in the same order in numerator and denominator! Vertical lines (x₂ = x₁) have undefined slope.',
+      cs: 'Odečítej souřadnice ve stejném pořadí v čitateli i jmenovateli! Pro x₂ = x₁ je přímka svislá.',
     },
     example: {
-      lv: 'Caur A(1; 3) un B(4; 9): k = (9 − 3) / (4 − 1) = 2.',
-      en: 'Through A(1, 3) and B(4, 9): k = (9 − 3) / (4 − 1) = 2.',
-      cs: 'Přímka přes A(1, 3) a B(4, 9): k = (9 − 3) / (4 − 1) = 2.',
+      lv: '1) Punkti A(1; 3) un B(4; 9).\n2) k = (9 − 3) / (4 − 1) = 6 / 3 = 2.\n3) 3 = 2·1 + b ⇒ b = 1 ⇒ y = 2x + 1.',
+      en: '1) Points A(1, 3) and B(4, 9).\n2) k = (9 − 3) / (4 − 1) = 2.\n3) y = 2x + 1.',
+      cs: '1) Body A(1; 3) a B(4; 9).\n2) k = (9 − 3) / (4 − 1) = 2.\n3) y = 2x + 1.',
     },
   },
   {
@@ -131,20 +159,25 @@ export const FORMULAS = [
     category: { lv: 'Trigonometrija', en: 'Trigonometry', cs: 'Trigonometrie' },
     title: { lv: 'Trigonometrija taisnleņķa trijstūrī', en: 'Right-Triangle Trigonometry', cs: 'Trigonometrie v pravoúhlém trojúhelníku' },
     expression: 'sin α = a / c  |  cos α = b / c  |  tg α = a / b',
-    meaning: {
-      lv: 'Saista šauro leņķi α taisnleņķa trijstūrī ar malu garumu attiecībām. Neaizvietojama kustības projekcijās un ģeometrijā.',
-      en: 'Relates an acute angle α in a right triangle to ratios of its sides. Essential for vector components and geometry.',
-      cs: 'Spojuje ostrý úhel α v pravoúhlém trojúhelníku s poměry délek stran.',
-    },
     variables: {
-      lv: 'a — pretkatete leņķim α; b — piekatete leņķim α; c — hipotenūza.',
-      en: 'a — opposite side to α; b — adjacent side to α; c — hypotenuse.',
-      cs: 'a — protilehlá odvěsna; b — přilehlá odvěsna; c — přepona.',
+      lv: 'a — pretkatete leņķim α; b — piekatete leņķim α; c — hipotenūza; α — šaurais leņķis.',
+      en: 'a — opposite side to α; b — adjacent side to α; c — hypotenuse; α — acute angle.',
+      cs: 'a — protilehlá odvěsna; b — přilehlá odvěsna; c — přepona; α — ostrý úhel.',
+    },
+    whenToUse: {
+      lv: 'Kad taisnleņķa trijstūrī dots viens šaurais leņķis un viena mala, vai vektoru projekciju atrašanai fizikā.',
+      en: 'Solving unknown sides/angles in right triangles or projecting force/velocity vectors.',
+      cs: 'Výpočet neznámých stran či úhlů v pravoúhlém trojúhelníku a rozklad vektorů.',
+    },
+    watchOut: {
+      lv: 'Kalkulatoram jābūt iestatītam grādos (DEG), ja leņķis dots grādos, nevis radiānos (RAD)!',
+      en: 'Verify your calculator is in DEG mode when angles are in degrees (not RAD)!',
+      cs: 'Zkontroluj, zda je kalkulačka přepnuta na stupně (DEG), nikoliv radiány (RAD)!',
     },
     example: {
-      lv: 'Ja pretkatete a = 5 un hipotenūza c = 10, tad sin α = 5/10 = 0,5 ⇒ α = 30°.',
-      en: 'If opposite a = 5 and hypotenuse c = 10, then sin α = 0.5 ⇒ α = 30°.',
-      cs: 'Je-li protilehlá a = 5 a přepona c = 10, pak sin α = 0,5 ⇒ α = 30°.',
+      lv: '1) sin 30° = pretkatete / hipotenūza = 0,5.\n2) Ja pretkatete = 7 cm, tad c = 7 / 0,5 = 14 cm.',
+      en: '1) sin 30° = opposite / hypotenuse = 0.5.\n2) If opposite = 7 cm, hypotenuse c = 7 / 0.5 = 14 cm.',
+      cs: '1) sin 30° = 0,5.\n2) Je-li protilehlá 7 cm, pak přepona c = 7 / 0,5 = 14 cm.',
     },
   },
   {
@@ -155,23 +188,27 @@ export const FORMULAS = [
     category: { lv: 'Planimetrija', en: 'Plane Geometry', cs: 'Planimetrie' },
     title: { lv: 'Riņķa līnijas garums un riņķa laukums', en: 'Circumference & Area of a Circle', cs: 'Obvod a obsah kruhu' },
     expression: 'C = 2πR = πd  |  S = πR²',
-    meaning: {
-      lv: 'Aprēķina apļa perimetru (riņķa līnijas garumu) un riņķa laukumu, zinot rādiusu R vai diametru d = 2R.',
-      en: 'Computes the perimeter (circumference) and enclosed area of a circle from its radius R.',
-      cs: 'Vypočítá obvod kružnice a obsah kruhu z poloměru R nebo průměru d.',
-    },
     variables: {
-      lv: 'R — rādiuss; d — diametrs; π ≈ 3,1416.',
-      en: 'R — radius; d — diameter; π ≈ 3.1416.',
-      cs: 'R — poloměr; d — průměr; π ≈ 3,1416.',
+      lv: 'R — rādiuss; d = 2R — diametrs; C — riņķa līnijas garums; S — riņķa laukums; π ≈ 3,14.',
+      en: 'R — radius; d = 2R — diameter; C — circumference; S — area; π ≈ 3.14.',
+      cs: 'R — poloměr; d = 2R — průměr; C — obvod; S — obsah; π ≈ 3,14.',
+    },
+    whenToUse: {
+      lv: 'Riņķa, apļa, cilindra pamata vai riņķveida kustības ceļa aprēķiniem.',
+      en: 'Circle perimeter/area, cylinder bases, and circular path lengths in physics.',
+      cs: 'Výpočet obvodu a obsahu kruhu, podstavy válce i dráhy po kružnici.',
+    },
+    watchOut: {
+      lv: 'Nejauc rādiusu R ar diametru d! Ja dots diametrs, vispirms izdali to ar 2 (R = d/2) pirms kāpināšanas kvadrātā.',
+      en: 'Do not plug diameter d into πR²! Halve the diameter first (R = d/2).',
+      cs: 'Nezaměňuj poloměr R s průměrem d! Průměr nejprve vyděl dvěma (R = d/2).',
     },
     example: {
-      lv: 'Ja R = 3 cm, tad C = 6π ≈ 18,85 cm un S = 9π ≈ 28,27 cm².',
-      en: 'For R = 3 cm, C = 6π ≈ 18.85 cm and S = 9π ≈ 28.27 cm².',
-      cs: 'Pro R = 3 cm je C = 6π ≈ 18,85 cm a S = 9π ≈ 28,27 cm².',
+      lv: '1) Dots d = 6 cm ⇒ R = 3 cm.\n2) C = 2π·3 = 6π ≈ 18,85 cm.\n3) S = π·3² = 9π ≈ 28,27 cm².',
+      en: '1) Given d = 6 cm ⇒ R = 3 cm.\n2) C = 6π ≈ 18.85 cm.\n3) S = 9π ≈ 28.27 cm².',
+      cs: '1) Dáno d = 6 cm ⇒ R = 3 cm.\n2) C = 6π ≈ 18,85 cm.\n3) S = 9π ≈ 28,27 cm².',
     },
   },
-  // ---------- MATHEMATICS: SECONDARY I (Vidusskola I) ----------
   {
     id: 'math-progression',
     subject: 'math',
@@ -180,20 +217,25 @@ export const FORMULAS = [
     category: { lv: 'Virknes un progresijas', en: 'Sequences & Progressions', cs: 'Posloupnosti' },
     title: { lv: 'Aritmētiskā un ģeometriskā progresija', en: 'Arithmetic & Geometric Progressions', cs: 'Aritmetická a geometrická posloupnost' },
     expression: 'aₙ = a₁ + (n−1)d,  Sₙ = ((a₁ + aₙ)/2)·n  |  bₙ = b₁·qⁿ⁻¹,  Sₙ = b₁(qⁿ−1)/(q−1)',
-    meaning: {
-      lv: 'Aritmētiskajā progresijā katrs nākamais loceklis pieaug par konstantu starpību d; ģeometriskajā — tiek reizināts ar kvocientu q (piem., saliktie procenti).',
-      en: 'Arithmetic progressions add a constant difference d each step; geometric progressions multiply by a constant ratio q (e.g., compound growth).',
-      cs: 'V aritmetické posloupnosti přičítáme stálou diferenci d; v geometrické násobíme kvocientem q.',
-    },
     variables: {
-      lv: 'a₁, b₁ — pirmais loceklis; d — starpība; q — kvocients (q ≠ 1); n — locekļu skaits.',
-      en: 'a₁, b₁ — first term; d — common difference; q — common ratio; n — term count.',
-      cs: 'a₁, b₁ — první člen; d — diference; q — kvocient; n — počet členů.',
+      lv: 'a₁, b₁ — pirmais loceklis; d — diference; q — kvocients (q ≠ 1); n — locekļu skaits.',
+      en: 'a₁, b₁ — first term; d — common difference; q — common ratio (q ≠ 1); n — number of terms.',
+      cs: 'a₁, b₁ — první člen; d — diference; q — kvocient (q ≠ 1); n — počet členů.',
+    },
+    whenToUse: {
+      lv: 'Aritmētisko progresiju izmanto vienmērīgam pieaugumam pa soļiem; ģeometrisko — saliktajiem procentiem un eksponenciālam pieaugumam.',
+      en: 'Arithmetic for constant additive steps; geometric for compound interest and percentage growth.',
+      cs: 'Aritmetickou pro stálý přírůstek; geometrickou pro složené úročení a exponenciální růst.',
+    },
+    watchOut: {
+      lv: 'Kāpinātājs ir (n − 1), nevis n! Un ģeometriskās progresijas summas formula neder, ja q = 1 (tad Sₙ = n·b₁).',
+      en: 'Notice the exponent/multiplier is (n − 1), not n! And avoid dividing by (q − 1) when q = 1.',
+      cs: 'Pozor na (n − 1) místo n! A pro q = 1 nelze dělit (q − 1).',
     },
     example: {
-      lv: 'a₁ = 2, d = 3, n = 5 ⇒ a₅ = 2 + 4·3 = 14, S₅ = (2+14)/2 · 5 = 40.',
-      en: 'a₁ = 2, d = 3, n = 5 ⇒ a₅ = 14, S₅ = (2+14)/2 · 5 = 40.',
-      cs: 'a₁ = 2, d = 3, n = 5 ⇒ a₅ = 14, S₅ = (2+14)/2 · 5 = 40.',
+      lv: '1) Aritmētiskā: a₁ = 3, d = 4 ⇒ a₅ = 3 + 4·4 = 19.\n2) Ģeometriskā: b₁ = 2, q = 3 ⇒ b₄ = 2·3³ = 54.',
+      en: '1) Arithmetic: a₁ = 3, d = 4 ⇒ a₅ = 19.\n2) Geometric: b₁ = 2, q = 3 ⇒ b₄ = 54.',
+      cs: '1) Aritmetická: a₁ = 3, d = 4 ⇒ a₅ = 19.\n2) Geometrická: b₁ = 2, q = 3 ⇒ b₄ = 54.',
     },
   },
   {
@@ -204,20 +246,25 @@ export const FORMULAS = [
     category: { lv: 'Analītiskā ģeometrija', en: 'Analytic Geometry', cs: 'Analytická geometrie' },
     title: { lv: 'Vektora garums un skalārais reizinājums', en: 'Vector Magnitude & Dot Product', cs: 'Velikost vektoru a skalární součin' },
     expression: '|a⃗| = √(x² + y²)  |  a⃗ · b⃗ = x₁x₂ + y₁y₂ = |a⃗|·|b⃗|·cos φ',
-    meaning: {
-      lv: 'Aprēķina vektora garumu pēc koordinātām un leņķi φ starp diviem vektoriem. Ja a⃗ · b⃗ = 0, vektori ir perpendikulāri.',
-      en: 'Finds vector length from coordinates and angle φ between vectors. If dot product is 0, vectors are perpendicular.',
-      cs: 'Určuje délku vektoru ze souřadnic a úhel φ mezi dvěma vektory. Při nulovém skalárním součinu jsou vektory kolmé.',
-    },
     variables: {
-      lv: 'x, y — vektora koordinātas; φ — leņķis starp vektoriem.',
-      en: 'x, y — vector components; φ — angle between vectors.',
-      cs: 'x, y — složky vektoru; φ — úhel mezi vektory.',
+      lv: 'x, y — vektora koordinātas; φ — leņķis starp vektoriem; |a⃗| — vektora modulis (garums).',
+      en: 'x, y — vector components; φ — angle between vectors; |a| — magnitude.',
+      cs: 'x, y — složky vektoru; φ — úhel mezi vektory; |a| — velikost vektoru.',
+    },
+    whenToUse: {
+      lv: 'Vektora garuma, leņķa starp vektoriem, ortogonalitātes (perpendikularitātes) pārbaudei un mehāniskā darba aprēķinam.',
+      en: 'Finding vector length, angle between two vectors, perpendicularity tests, and physics work.',
+      cs: 'Výpočet délky vektoru, úhlu mezi vektory a ověření kolmosti.',
+    },
+    watchOut: {
+      lv: 'Skalārais reizinājums ir SKAITLIS, nevis vektors! Ja a⃗ · b⃗ = 0 (nulles vektori izslēgti), vektori ir perpendikulāri (90°).',
+      en: 'Dot product produces a SCALAR number, not a vector! If dot product equals 0, nonzero vectors are perpendicular.',
+      cs: 'Skalární součin je ČÍSLO, nikoliv vektor! Je-li roven 0, jsou vektory kolmé.',
     },
     example: {
-      lv: 'Vektoram u⃗ = (3; 4) garums ir |u⃗| = √(3² + 4²) = 5.',
-      en: 'For vector u = (3, 4), magnitude |u| = √(3² + 4²) = 5.',
-      cs: 'Pro vektor u = (3, 4) je velikost |u| = √(3² + 4²) = 5.',
+      lv: '1) u⃗ = (2; 5), v⃗ = (3; −1).\n2) u⃗ · v⃗ = 2·3 + 5·(−1) = 6 − 5 = 1.',
+      en: '1) u = (2, 5), v = (3, −1).\n2) u · v = 2·3 + 5·(−1) = 1.',
+      cs: '1) u = (2; 5), v = (3; −1).\n2) u · v = 6 − 5 = 1.',
     },
   },
   {
@@ -228,20 +275,25 @@ export const FORMULAS = [
     category: { lv: 'Trigonometrija', en: 'Trigonometry', cs: 'Trigonometrie' },
     title: { lv: 'Sinusu un kosinusu teorēma, pamatidentitāte', en: 'Laws of Sines & Cosines, Trig Identity', cs: 'Sinová a kosinová věta' },
     expression: 'sin²α + cos²α = 1  |  a/sin α = b/sin β = c/sin γ = 2R  |  c² = a² + b² − 2ab·cos γ',
-    meaning: {
-      lv: 'Vispārina Pitagora teorēmu jebkuram trijstūrim. Izmanto nezināmu malu un leņķu atrašanai patvaļīgos trijstūros.',
-      en: 'Generalizes right-triangle relationships to any triangle for solving unknown sides and angles.',
-      cs: 'Zobecňuje vztahy na libovolný trojúhelník pro výpočet neznámých stran a úhlů.',
-    },
     variables: {
       lv: 'a, b, c — trijstūra malas; α, β, γ — pretleņķi; R — apvilktās riņķa līnijas rādiuss.',
       en: 'a, b, c — triangle sides; α, β, γ — opposite angles; R — circumradius.',
       cs: 'a, b, c — strany trojúhelníku; α, β, γ — protilehlé úhly; R — poloměr kružnice opsané.',
     },
+    whenToUse: {
+      lv: 'Jebkura trijstūra (ne tikai taisnleņķa!) malu un leņķu aprēķināšanai.',
+      en: 'Solving any general triangle (not only right-angled!) for unknown sides or angles.',
+      cs: 'Řešení obecného trojúhelníku (nejen pravoúhlého!).',
+    },
+    watchOut: {
+      lv: 'Kosinusu teorēmā neaizmirsti mīnusa zīmi (− 2ab·cos γ)! Ja γ > 90°, tad cos γ < 0 un izteiksme kļūst pozitīva.',
+      en: 'Keep the minus sign in −2ab·cos γ! For obtuse angles (γ > 90°), cos γ is negative.',
+      cs: 'Nezapomeň na znaménko minus v −2ab·cos γ! Pro tupý úhel je cos γ záporný.',
+    },
     example: {
-      lv: 'Ja a = 5, b = 6, γ = 60°, tad c² = 25 + 36 − 2·5·6·0,5 = 31 ⇒ c = √31.',
-      en: 'If a = 5, b = 6, γ = 60°, then c² = 25 + 36 − 30 = 31 ⇒ c = √31.',
-      cs: 'Pro a = 5, b = 6, γ = 60° platí c² = 25 + 36 − 30 = 31 ⇒ c = √31.',
+      lv: '1) a = 5, b = 6, γ = 60° (cos 60° = 0,5).\n2) c² = 25 + 36 − 2·5·6·0,5 = 31 ⇒ c = √31.',
+      en: '1) a = 5, b = 6, γ = 60°.\n2) c² = 25 + 36 − 30 = 31 ⇒ c = √31.',
+      cs: '1) a = 5, b = 6, γ = 60°.\n2) c² = 25 + 36 − 30 = 31 ⇒ c = √31.',
     },
   },
   {
@@ -250,25 +302,29 @@ export const FORMULAS = [
     level: 'secondary1',
     preview: false,
     category: { lv: 'Kombinatorika un varbūtība', en: 'Combinatorics & Probability', cs: 'Kombinatorika a pravděpodobnost' },
-    title: { lv: 'Kombinācijas, variācijas un klasiskā varbūtība', en: 'Combinations, Permutations & Probability', cs: 'Kombinace, variace a pravděpodobnost' },
+    title: { lv: 'Kombinācijas un klasiskā varbūtība', en: 'Combinations & Classical Probability', cs: 'Kombinace a klasická pravděpodobnost' },
     expression: 'Cₙᵏ = n! / (k!(n−k)!)  |  P(A) = n(labvēlīgie) / n(visi)',
-    meaning: {
-      lv: 'Cₙᵏ saskaita veidus, kā no n elementiem izvēlēties k elementus, kad secībai nav nozīmes. P(A) ir starp 0 un 1.',
-      en: 'C(n, k) counts unordered selections of k items out of n. Classical probability P(A) is favorable outcomes divided by total equally likely outcomes.',
-      cs: 'C(n, k) určuje počet výběrů bez ohledu na pořadí. Klasická pravděpodobnost je podíl příznivých a všech možných výsledků.',
-    },
     variables: {
-      lv: 'n — kopējais elementu/iznākumu skaits; k — izvēlēto elementu skaits; n! = 1·2·…·n.',
-      en: 'n — total items/outcomes; k — chosen items; n! — factorial.',
-      cs: 'n — celkový počet prvků; k — počet vybraných prvků; n! — faktoriál.',
+      lv: 'n — kopējais elementu skaits; k — izvēlēto skaits; n! = 1·2·…·n; P(A) — notikuma varbūtība.',
+      en: 'n — total items; k — chosen items; n! — factorial; P(A) — probability of event A.',
+      cs: 'n — celkový počet prvků; k — počet vybraných; n! — faktoriál; P(A) — pravděpodobnost.',
+    },
+    whenToUse: {
+      lv: 'Kombinācijas lieto, kad secībai nav nozīmes (komandas, dežurantu izvēle); varbūtību — kad visi iznākumi vienādi iespējami.',
+      en: 'Use combinations when order does not matter; use P(A) when all outcomes are equally likely.',
+      cs: 'Kombinace použij, když nezáleží na pořadí; pravděpodobnost při stejně možných výsledcích.',
+    },
+    watchOut: {
+      lv: 'Varbūtība P(A) vienmēr ir robežās 0 ≤ P(A) ≤ 1! Ja iegūsti > 1 vai negatīvu skaitli, skaitītājs un saucējs ir sajaukti.',
+      en: 'Probability P(A) is always between 0 and 1! Getting > 1 means favorable and total counts were swapped.',
+      cs: 'Pravděpodobnost je vždy mezi 0 a 1! Hodnota > 1 znamená chybu v poměru.',
     },
     example: {
-      lv: 'Izvēlēties 2 dežurantus no 5 skolēniem: C₅² = 5!/(2!·3!) = 10 veidi.',
-      en: 'Choosing 2 representatives from 5 students: C(5,2) = 10 ways.',
-      cs: 'Výběr 2 zástupců z 5 studentů: C(5,2) = 10 způsobů.',
+      lv: '1) Izvēlēties 2 no 5 skolēniem: C₅² = 5! / (2!·3!).\n2) (5·4) / 2 = 10 veidi.',
+      en: '1) Choose 2 out of 5 students: C(5,2) = 5! / (2!·3!).\n2) (5·4) / 2 = 10 ways.',
+      cs: '1) Výběr 2 z 5 studentů: C(5,2) = (5·4) / 2 = 10.',
     },
   },
-  // ---------- MATHEMATICS: SECONDARY II (Vidusskola II) ----------
   {
     id: 'math-logarithms',
     subject: 'math',
@@ -277,20 +333,25 @@ export const FORMULAS = [
     category: { lv: 'Loģika un algebra', en: 'Logarithms & Algebra II', cs: 'Logaritmy a algebra II' },
     title: { lv: 'Logaritma definīcija un pamatīpašības', en: 'Logarithm Definition & Properties', cs: 'Definice a vlastnosti logaritmu' },
     expression: 'logₐ b = c ⇔ aᶜ = b  |  logₐ(xy) = logₐx + logₐy  |  logₐ(xᵏ) = k·logₐx',
-    meaning: {
-      lv: 'Logaritms ir kāpināšanas apgrieztā darbība — parāda, kādā pakāpē jākāpina bāze a, lai iegūtu b. Lietojams eksponentvienādojumos un pH/decibelu skalās.',
-      en: 'Logarithm is the inverse of exponentiation, finding the exponent c needed for base a to produce b.',
-      cs: 'Logaritmus je inverzní operace k umocňování; udává exponent c, na který musíme umocnit základ a, abychom dostali b.',
-    },
     variables: {
-      lv: 'a > 0, a ≠ 1 — logaritma bāze; b, x, y > 0 — pozitīvi argumenti.',
-      en: 'a > 0, a ≠ 1 — base; b, x, y > 0 — positive arguments.',
-      cs: 'a > 0, a ≠ 1 — základ logaritmu; b, x, y > 0 — kladné argumenty.',
+      lv: 'a — bāze (a > 0, a ≠ 1); b, x, y — argumenti (stingri > 0); k — kāpinātājs.',
+      en: 'a — base (a > 0, a ≠ 1); b, x, y — positive arguments (> 0); k — exponent.',
+      cs: 'a — základ (a > 0, a ≠ 1); b, x, y — kladné argumenty (> 0); k — exponent.',
+    },
+    whenToUse: {
+      lv: 'Eksponentvienādojumu atrisināšanai (kad nezināmais ir kāpinātājā) un pH / skaņas dB uzdevumos.',
+      en: 'Solving exponential equations where the unknown is in the exponent, pH, and decibel scales.',
+      cs: 'Řešení exponenciálních rovnic, pH a logaritmických stupnic.',
+    },
+    watchOut: {
+      lv: 'Definīcijas apgabals: arguments nedrīkst būt ≤ 0! Vienādojumā vienmēr pārbaudi saknes pret x > 0.',
+      en: 'Domain restriction: the argument of a logarithm must be strictly > 0! Always check roots.',
+      cs: 'Definiční obor: argument logaritmu musí být ostře větší než 0!',
     },
     example: {
-      lv: 'log₂ 8 = 3, jo 2³ = 8.',
-      en: 'log₂ 8 = 3 because 2³ = 8.',
-      cs: 'log₂ 8 = 3, protože 2³ = 8.',
+      lv: '1) log₂ 32 = x ⇔ 2ˣ = 32.\n2) Tā kā 2⁵ = 32, tad log₂ 32 = 5.',
+      en: '1) log₂ 32 = x ⇔ 2ˣ = 32.\n2) Since 2⁵ = 32, log₂ 32 = 5.',
+      cs: '1) log₂ 32 = x ⇔ 2ˣ = 32.\n2) Protože 2⁵ = 32, platí x = 5.',
     },
   },
   {
@@ -301,24 +362,28 @@ export const FORMULAS = [
     category: { lv: 'Matemātiskā analīze', en: 'Calculus (Math II)', cs: 'Matematická analýza' },
     title: { lv: 'Atvasinājums un noteiktais integrālis', en: 'Derivative & Definite Integral', cs: 'Derivace a určitý integrál' },
     expression: '(xⁿ)\' = n·xⁿ⁻¹  |  ∫ₐᵇ f(x) dx = F(b) − F(a)',
-    meaning: {
-      lv: 'Atvasinājums f\'(x) ir funkcijas momentānā izmaiņas ātrums (pieskares slīpums; fizikā — ātrums v = s\'(t)). Ņūtona–Leibnica formula ar integrāli aprēķina laukumu zem līknes.',
-      en: 'The derivative measures instantaneous rate of change (tangent slope; velocity v = s\'(t)). The definite integral computes accumulated area under a curve.',
-      cs: 'Derivace udává okamžitou rychlost změny (směrnici tečny). Určitý integrál počítá plochu pod křivkou.',
-    },
     variables: {
-      lv: 'n — kāpinātājs; F(x) — funkcijas f(x) nenoteiktais integrālis (F\'(x) = f(x)); a, b — integrēšanas robežas.',
-      en: 'n — exponent; F(x) — antiderivative of f(x); a, b — integration limits.',
-      cs: 'n — exponent; F(x) — primitivní funkce k f(x); a, b — meze integrálu.',
+      lv: 'n — pakāpes rādītājs; f\'(x) — atvasinājums; F(x) — pirmatnējā funkcija; a, b — robežas.',
+      en: 'n — exponent; f\'(x) — derivative; F(x) — antiderivative; a, b — integration bounds.',
+      cs: 'n — exponent; f\'(x) — derivace; F(x) — primitivní funkce; a, b — meze integrálu.',
+    },
+    whenToUse: {
+      lv: 'Ekstrēmu (minimuma/maksimuma) atrašanai, pieskares slīpumam, momentānajam ātrumam v = s\'(t) un laukuma/tilpuma aprēķinam.',
+      en: 'Finding extrema, tangent slopes, instantaneous velocity v = s\'(t), and areas under curves.',
+      cs: 'Hledání extrémů funkce, okamžité rychlosti a plochy pod křivkou.',
+    },
+    watchOut: {
+      lv: 'Integrālis var dot negatīvu vērtību, ja grafiks ir zem x ass — laukumam ņem moduli vai sadali intervālos!',
+      en: 'Definite integrals below the x-axis are negative — take absolute value or split intervals for geometric area.',
+      cs: 'Určitý integrál pod osou x je záporný — pro geometrický obsah ber absolutní hodnotu.',
     },
     example: {
-      lv: 'Ja s(t) = t², tad ātrums v(t) = s\'(t) = 2t. Pie t = 3 s: v(3) = 6 m/s.',
-      en: 'If s(t) = t², velocity v(t) = s\'(t) = 2t. At t = 3 s, v(3) = 6 m/s.',
-      cs: 'Je-li s(t) = t², pak rychlost v(t) = 2t. Pro t = 3 s je v(3) = 6 m/s.',
+      lv: '1) f(x) = x³ ⇒ f\'(x) = 3x².\n2) Pie x = 2: f\'(2) = 3·2² = 12.',
+      en: '1) f(x) = x³ ⇒ f\'(x) = 3x².\n2) At x = 2: f\'(2) = 3·2² = 12.',
+      cs: '1) f(x) = x³ ⇒ f\'(x) = 3x².\n2) Pro x = 2 je f\'(2) = 12.',
     },
   },
-
-  // ---------- PHYSICS: 8.-9. klase & Fizika I / II ----------
+  // ---------- PHYSICS ----------
   {
     id: 'phys-velocity',
     subject: 'physics',
@@ -327,20 +392,25 @@ export const FORMULAS = [
     category: { lv: 'Mehāniskā kustība', en: 'Kinematics', cs: 'Kinematika' },
     title: { lv: 'Ātrums un vienmērīgi paātrināta kustība', en: 'Velocity & Uniform Acceleration', cs: 'Rychlost a rovnoměrně zrychlený pohyb' },
     expression: 'v_vid = s / t  |  v = v₀ + a·t  |  s = v₀·t + (a·t²) / 2',
-    meaning: {
-      lv: 'Apraksta ķermeņa pārvietojumu un ātrumu laikā. Formulas ar paātrinājumu a der tikai tad, ja paātrinājums ir nemainīgs (piem., brīvajā kritienā a = g).',
-      en: 'Describes velocity and displacement over time. Constant-acceleration equations hold only when acceleration a is uniform.',
-      cs: 'Popisuje rychlost a dráhu v čase. Vzorce se zrychlením a platí pouze pro rovnoměrně zrychlený pohyb.',
-    },
     variables: {
-      lv: 'v₀, v — sākuma un beigu ātrums (m/s); a — paātrinājums (m/s²); s — ceļš (m); t — laiks (s).',
-      en: 'v₀, v — initial & final velocity (m/s); a — acceleration (m/s²); s — distance (m); t — time (s).',
+      lv: 'v₀, v — sākuma un beigu ātrums (m/s); a — paātrinājums (m/s²); s — ceļš/pārvietojums (m); t — laiks (s).',
+      en: 'v₀, v — initial & final velocity (m/s); a — acceleration (m/s²); s — displacement (m); t — time (s).',
       cs: 'v₀, v — počáteční a konečná rychlost (m/s); a — zrychlení (m/s²); s — dráha (m); t — čas (s).',
     },
+    whenToUse: {
+      lv: 'Auto paātrināšanās/bremzēšana, brīvais kritiens (a = g) un taisnlīnijas kustības uzdevumi.',
+      en: 'Accelerating/braking vehicles, free fall (a = g), and straight-line motion problems.',
+      cs: 'Zrychlující či brzdící pohyb, volný pád (a = g) a přímočarý pohyb.',
+    },
+    watchOut: {
+      lv: 'Formulas ar paātrinājumu der TIKAI pie nemainīga paātrinājuma! Pārvērt km/h uz m/s, dalot ar 3,6.',
+      en: 'Constant-acceleration equations apply ONLY when a is constant! Convert km/h to m/s by dividing by 3.6.',
+      cs: 'Platí POUZE při stálém zrychlení a! Převeď km/h na m/s dělením 3,6.',
+    },
     example: {
-      lv: 'No miera (v₀ = 0) ar a = 3 m/s² pēc t = 4 s: v = 0 + 3·4 = 12 m/s, s = 0.5·3·16 = 24 m.',
-      en: 'From rest (v₀ = 0) with a = 3 m/s² for t = 4 s: v = 12 m/s, s = 24 m.',
-      cs: 'Z klidu (v₀ = 0) se zrychlením a = 3 m/s² za t = 4 s: v = 12 m/s, s = 24 m.',
+      lv: '1) v₀ = 0, a = 3 m/s², t = 4 s.\n2) v = 0 + 3·4 = 12 m/s.\n3) s = 0,5·3·4² = 24 m.',
+      en: '1) v₀ = 0, a = 3 m/s², t = 4 s.\n2) v = 12 m/s.\n3) s = 0.5·3·16 = 24 m.',
+      cs: '1) v₀ = 0, a = 3 m/s², t = 4 s.\n2) v = 12 m/s.\n3) s = 24 m.',
     },
   },
   {
@@ -351,20 +421,25 @@ export const FORMULAS = [
     category: { lv: 'Spēki un spiediens', en: 'Forces & Pressure', cs: 'Síly a tlak' },
     title: { lv: '2. Ņūtona likums, smaguma, berzes un Arhimēda spēks', en: 'Newton’s 2nd Law, Gravity, Friction & Buoyancy', cs: '2. Newtonův zákon, tíha, tření a vztlak' },
     expression: 'F = m·a  |  F_g = m·g  |  F_b = μ·N  |  F_A = ρ·g·V  |  p = F/S = ρ·g·h',
-    meaning: {
-      lv: 'Saista kopējo spēku ar ķermeņa paātrinājumu. Arhimēda spēks nosaka peldēšanu, bet hidrostatiskais spiediens ρgh ir atkarīgs tikai no šķidruma blīvuma un dziļuma.',
-      en: 'Relates net force to acceleration, models weight, friction, buoyant force in fluids, and hydrostatic pressure.',
-      cs: 'Spojuje výslednou sílu se zrychlením, popisuje tíhovou, třecí a vztlakovou sílu i hydrostatický tlak.',
-    },
     variables: {
-      lv: 'F — spēks (N); m — masa (kg); g = 9,81 m/s²; μ — berzes koeficients; ρ — blīvums (kg/m³); V — tilpums (m³); p — spiediens (Pa).',
-      en: 'F — force (N); m — mass (kg); g = 9.81 m/s²; μ — friction coeff.; ρ — density (kg/m³); V — volume (m³); p — pressure (Pa).',
-      cs: 'F — síla (N); m — hmotnost (kg); g = 9,81 m/s²; μ — součinitel tření; ρ — hustota (kg/m³); V — objem (m³); p — tlak (Pa).',
+      lv: 'F — rezultējošais spēks (N); m — masa (kg); g = 9,81 m/s²; μ — berzes koeficients; ρ — blīvums (kg/m³); V — tilpums (m³); p — spiediens (Pa).',
+      en: 'F — net force (N); m — mass (kg); g = 9.81 m/s²; μ — friction coeff.; ρ — density (kg/m³); V — volume (m³); p — pressure (Pa).',
+      cs: 'F — výsledná síla (N); m — hmotnost (kg); g = 9,81 m/s²; μ — součinitel tření; ρ — hustota (kg/m³); V — objem (m³); p — tlak (Pa).',
+    },
+    whenToUse: {
+      lv: 'Kustības iemesla noteikšanai, berzes, peldēšanas (Arhimēda spēka) un spiediena šķidrumos/uz virsmu aprēķiniem.',
+      en: 'Analyzing forces causing acceleration, sliding friction, buoyancy in fluids, and surface/hydrostatic pressure.',
+      cs: 'Výpočet zrychlení ze síly, tření, vztlakové síly a tlaku v kapalinách.',
+    },
+    watchOut: {
+      lv: 'Arhimēda spēkā ρ ir ŠĶIDRUMA blīvums un V ir IEGRIMŠANAS tilpums (ne vienmēr visa ķermeņa tilpums!). Laukumu S pārvērt m²!',
+      en: 'In buoyancy F_A = ρgV, ρ is the FLUID density and V is the SUBMERGED volume! Convert cm² to m² (÷ 10,000).',
+      cs: 'Ve vztlakové síle je ρ hustota KAPALINY a V PONOŘENÝ objem! Plochu S převeď na m².',
     },
     example: {
-      lv: '2 kg ķermenis pie a = 3 m/s² prasa rezultējošo spēku F = 2·3 = 6 N.',
-      en: 'Accelerating a 2 kg mass at 3 m/s² requires F = 2·3 = 6 N.',
-      cs: 'Těleso o hmotnosti 2 kg se zrychlením 3 m/s² vyžaduje sílu F = 6 N.',
+      lv: '1) F = 200 N uz laukumu S = 0,5 m².\n2) p = F / S = 200 / 0,5 = 400 Pa.',
+      en: '1) F = 200 N on area S = 0.5 m².\n2) p = F / S = 200 / 0.5 = 400 Pa.',
+      cs: '1) F = 200 N na plochu S = 0,5 m².\n2) p = 200 / 0,5 = 400 Pa.',
     },
   },
   {
@@ -375,20 +450,25 @@ export const FORMULAS = [
     category: { lv: 'Darbs un enerģija', en: 'Work & Energy', cs: 'Práce a energie' },
     title: { lv: 'Mehāniskais darbs, jauda un enerģija', en: 'Mechanical Work, Power & Energy', cs: 'Mechanická práce, výkon a energie' },
     expression: 'A = F·s·cos α  |  N = A / t  |  E_k = (m·v²)/2  |  E_p = m·g·h',
-    meaning: {
-      lv: 'Darbs raksturo enerģijas pārnesi, spēkam pārvietojot ķermeni. Ja nav berzes, pilnā mehāniskā enerģija E_k + E_p saglabājas nemainīga.',
-      en: 'Work measures energy transferred by a force over displacement. Without friction, total mechanical energy E_k + E_p is conserved.',
-      cs: 'Práce vyjadřuje přenos energie silou po dráze. Bez tření se celková mechanická energie zachovává.',
-    },
     variables: {
-      lv: 'A — darbs (J); N — jauda (W); E_k, E_p — kinētiskā un potenciālā enerģija (J); h — augstums (m).',
-      en: 'A — work (J); N (P) — power (W); E_k, E_p — kinetic & potential energy (J); h — height (m).',
+      lv: 'A — darbs (J); N — jauda (W); E_k, E_p — kinētiskā un potenciālā enerģija (J); h — augstums (m); α — leņķis starp F un s.',
+      en: 'A — work (J); N (P) — power (W); E_k, E_p — kinetic & potential energy (J); h — height (m); α — angle between F and s.',
       cs: 'A — práce (J); N (P) — výkon (W); E_k, E_p — kinetická a potenciální energie (J); h — výška (m).',
     },
+    whenToUse: {
+      lv: 'Kad jautā par enerģijas pāreju (kritiens, bremzēšana, celšana) vai iekārtas jaudu.',
+      en: 'Energy transformations (falling, braking, lifting) and machine power problems.',
+      cs: 'Přeměny energie (volný pád, brzdění, zvedání) a výkon strojů.',
+    },
+    watchOut: {
+      lv: 'Ja spēks ir perpendikulārs kustībai (α = 90°, piem. smaguma spēks horizontālā kustībā), darbs A = 0!',
+      en: 'If force is perpendicular to motion (α = 90°, e.g., gravity on level ground), work done is 0!',
+      cs: 'Je-li síla kolmá na směr pohybu (α = 90°), je vykonaná práce nulová!',
+    },
     example: {
-      lv: '4 kg bumba pie ātruma 5 m/s: E_k = (4 · 5²)/2 = 50 J.',
-      en: 'A 4 kg ball moving at 5 m/s has E_k = (4 · 25)/2 = 50 J.',
-      cs: 'Míč o hmotnosti 4 kg při rychlosti 5 m/s má E_k = 50 J.',
+      lv: '1) A = 6000 J, t = 20 s.\n2) Jauda N = A / t = 6000 / 20 = 300 W.',
+      en: '1) W = 6000 J, t = 20 s.\n2) Power P = 6000 / 20 = 300 W.',
+      cs: '1) W = 6000 J, t = 20 s.\n2) Výkon P = 6000 / 20 = 300 W.',
     },
   },
   {
@@ -399,20 +479,25 @@ export const FORMULAS = [
     category: { lv: 'Siltuma parādības', en: 'Thermal Physics', cs: 'Termika a termodynamika' },
     title: { lv: 'Siltuma daudzums un agregātstāvokļu maiņa', en: 'Heat Transfer & Phase Change', cs: 'Množství tepla a změna skupenství' },
     expression: 'Q = c·m·Δt  |  Q = λ·m  |  Q = L·m',
-    meaning: {
-      lv: 'Q = cmΔt izmanto, kad viela sasilst vai atdziest bez fāzes maiņas. Kušanas (λm) un iztvaikošanas (Lm) laikā temperatūra nemainās.',
-      en: 'Use Q = cmΔT when temperature changes within one phase. During melting (λm) or boiling (Lm), temperature stays constant.',
-      cs: 'Q = cmΔt platí při změně teploty v jedné fázi. Během tání (λm) a varu (Lm) zůstává teplota stálá.',
-    },
     variables: {
-      lv: 'Q — siltuma daudzums (J); c — īpatnējā siltumietilpība (J/(kg·K)); m — masa (kg); Δt — temperatūras starpība (°C vai K); λ, L — īpatnējais kušanas/iztvaikošanas siltums.',
+      lv: 'Q — siltums (J); c — īpatnējā siltumietilpība (J/(kg·K)); m — masa (kg); Δt — temperatūras maiņa (°C vai K); λ, L — kušanas/iztvaikošanas siltums.',
       en: 'Q — heat (J); c — specific heat (J/(kg·K)); m — mass (kg); Δt — temp. change (°C or K); λ, L — latent heats (J/kg).',
       cs: 'Q — teplo (J); c — měrná tepelná kapacita; m — hmotnost (kg); Δt — změna teploty; λ, L — skupenská tepla.',
     },
+    whenToUse: {
+      lv: 'Vielas sildīšanai/dzesēšanai (cmΔt), ledus kušanai (λm) vai ūdens vārīšanai (Lm) un siltuma bilances vienādojumos.',
+      en: 'Heating/cooling within one phase (cmΔT) and melting/boiling phase changes (λm, Lm).',
+      cs: 'Ohřev/ochlazení látky (cmΔt) a změny skupenství (tání λm, var Lm).',
+    },
+    watchOut: {
+      lv: 'Kušanas un viršanas laikā temperatūra NEMAINĀS — nelieto cmΔt fāzes maiņai! Masu pārvērt kilogramos.',
+      en: 'Temperature stays CONSTANT during phase change — never plug ΔT into melting/boiling! Always use kg.',
+      cs: 'Během změny skupenství se teplota NEMĚNÍ! Hmotnost vždy převeď na kg.',
+    },
     example: {
-      lv: '2 kg ūdens (c = 4200) sasildīt par 5 °C: Q = 4200 · 2 · 5 = 42 000 J = 42 kJ.',
-      en: 'Heating 2 kg water (c = 4200) by 5 °C: Q = 4200 · 2 · 5 = 42,000 J = 42 kJ.',
-      cs: 'Ohřátí 2 kg vody (c = 4200) o 5 °C: Q = 42 000 J = 42 kJ.',
+      lv: '1) m = 2 kg ūdens (c = 4200), Δt = 5 °C.\n2) Q = 4200 · 2 · 5 = 42 000 J = 42 kJ.',
+      en: '1) m = 2 kg water (c = 4200), ΔT = 5 °C.\n2) Q = 4200 · 2 · 5 = 42,000 J = 42 kJ.',
+      cs: '1) m = 2 kg vody (c = 4200), Δt = 5 °C.\n2) Q = 42 000 J = 42 kJ.',
     },
   },
   {
@@ -423,20 +508,25 @@ export const FORMULAS = [
     category: { lv: 'Elektrība', en: 'Electricity', cs: 'Elektřina' },
     title: { lv: 'Oma likums, slēgumi un strāvas jauda', en: 'Ohm’s Law, Circuits & Electric Power', cs: 'Ohmův zákon, obvody a elektrický výkon' },
     expression: 'I = U / R  |  R = ρ·l / S  |  R_virk = R₁ + R₂  |  1/R_par = 1/R₁ + 1/R₂  |  P = U·I',
-    meaning: {
-      lv: 'Oma likums nosaka, ka strāvas stiprums ir tieši proporcionāls spriegumam un apgriezti proporcionāls pretestībai. Virknes slēgumā strāva ir vienāda, paralēlslēgumā — spriegums.',
-      en: 'Ohm’s law links current, voltage, and resistance. Series circuits share current; parallel branches share voltage.',
-      cs: 'Ohmův zákon dává do vztahu proud, napětí a odpor. V sériovém zapojení je stejný proud, v paralelním napětí.',
-    },
     variables: {
-      lv: 'I — strāvas stiprums (A); U — spriegums (V); R — pretestība (Ω); P — jauda (W); ρ — īpatnējā pretestība (Ω·m).',
+      lv: 'I — strāva (A); U — spriegums (V); R — pretestība (Ω); P — jauda (W); ρ — īpatnējā pretestība (Ω·m).',
       en: 'I — current (A); U — voltage (V); R — resistance (Ω); P — power (W); ρ — resistivity (Ω·m).',
       cs: 'I — proud (A); U — napětí (V); R — odpor (Ω); P — výkon (W); ρ — měrný odpor (Ω·m).',
     },
+    whenToUse: {
+      lv: 'Elektriskās ķēdes aprēķinos: strāvas, sprieguma, kopējās pretestības un elektroierīču patērētās jaudas/enerģijas noteikšanai.',
+      en: 'Circuit analysis: finding current, voltage, equivalent series/parallel resistance, and power.',
+      cs: 'Výpočty elektrických obvodů: proud, napětí, sériový a paralelní odpor a výkon.',
+    },
+    watchOut: {
+      lv: 'Paralēlslēgumā 1/R_par = 1/R₁ + 1/R₂ — neaizmirsti apgriezt rezultātu otrādi, lai iegūtu R_par! Pārbaudi mA → A (÷ 1000).',
+      en: 'For parallel resistors, remember to invert 1/R_par at the end to get R_par! Convert mA to A (÷ 1000).',
+      cs: 'U paralelního zapojení nezapomeň na konci převrátit zlomek 1/R_par! Převeď mA na A.',
+    },
     example: {
-      lv: 'Pie U = 12 V un R = 4 Ω: I = 12 / 4 = 3 A, jauda P = 12 · 3 = 36 W.',
-      en: 'With U = 12 V and R = 4 Ω: I = 12 / 4 = 3 A, power P = 12 · 3 = 36 W.',
-      cs: 'Při U = 12 V a R = 4 Ω je I = 3 A a výkon P = 36 W.',
+      lv: '1) U = 12 V, R = 6 Ω.\n2) I = 12 / 6 = 2 A.\n3) Jauda P = 12 · 2 = 24 W.',
+      en: '1) U = 12 V, R = 6 Ω.\n2) I = 12 / 6 = 2 A.\n3) Power P = 12 · 2 = 24 W.',
+      cs: '1) U = 12 V, R = 6 Ω.\n2) I = 2 A.\n3) Výkon P = 24 W.',
     },
   },
   {
@@ -447,20 +537,25 @@ export const FORMULAS = [
     category: { lv: 'Svārstības, viļņi un optika', en: 'Waves & Optics', cs: 'Kmitání, vlny a optika' },
     title: { lv: 'Svārstību periods, viļņa garums un lēcas formula', en: 'Wave Equation & Thin Lens Formula', cs: 'Vlnová rovnice a zobrazovací rovnice čočky' },
     expression: 'T = 1/f  |  λ = v·T = v/f  |  n₁·sin α = n₂·sin β  |  1/F = 1/d + 1/f',
-    meaning: {
-      lv: 'Saista viļņa izplatīšanās ātrumu, frekvenci un viļņa garumu. Snelliusa likums apraksta gaismas lūšanu, bet plānās lēcas formula nosaka attēla attālumu.',
-      en: 'Connects wave speed, frequency, and wavelength. Snell’s law governs refraction, and the thin lens equation locates images.',
-      cs: 'Spojuje rychlost vlny, frekvenci a vlnovou délku. Snellův zákon popisuje lom světla a rovnice tenké čočky polohu obrazu.',
-    },
     variables: {
-      lv: 'T — periods (s); f — frekvence (Hz); λ — viļņa garums (m); F — fokusa attālums (m); d, f — priekšmeta un attēla attālums.',
-      en: 'T — period (s); f — frequency (Hz); λ — wavelength (m); F — focal length (m); d, f — object & image distance.',
+      lv: 'T — periods (s); f — frekvence (Hz); λ — viļņa garums (m); F — fokuss (m); D = 1/F — optiskais stiprums (dioptrijas).',
+      en: 'T — period (s); f — frequency (Hz); λ — wavelength (m); F — focal length (m); D = 1/F — optical power.',
       cs: 'T — perioda (s); f — frekvence (Hz); λ — vlnová délka (m); F — ohnisková vzdálenost (m).',
     },
+    whenToUse: {
+      lv: 'Skaņas un gaismas viļņu aprēķiniem, svārstību periodam un attēla atrašanai lēcās.',
+      en: 'Sound/light wave speed-frequency calculations, oscillation period, and thin lens optics.',
+      cs: 'Výpočty vlnění, periody kmitání, lomu světla a zobrazení čočkou.',
+    },
+    watchOut: {
+      lv: 'Izkliedētājlēcai fokusa attālums F ir NEGATĪVS! Un šķērsleņķus vienmēr mēra no perpendikula pret virsmu, nevis no pašas virsmas.',
+      en: 'Diverging lenses have NEGATIVE focal length F! Refraction angles are measured from the normal line, not the surface.',
+      cs: 'Rozptylka má ZÁPORNOU ohniskovou vzdálenost! Úhly lomu se měří od kolmice k rozhraní.',
+    },
     example: {
-      lv: '10 svārstības 20 s ⇒ T = 20/10 = 2 s, f = 0,5 Hz.',
-      en: '10 oscillations in 20 s ⇒ T = 2 s, f = 0.5 Hz.',
-      cs: '10 kmitů za 20 s ⇒ T = 2 s, f = 0,5 Hz.',
+      lv: '1) Lēcas F = 0,25 m.\n2) Optiskais stiprums D = 1 / 0,25 = 4 dioptrijas.',
+      en: '1) Lens F = 0.25 m.\n2) Optical power D = 1 / 0.25 = 4 diopters.',
+      cs: '1) Čočka f = 0,25 m.\n2) Optická mohutnost φ = 1 / 0,25 = 4 D.',
     },
   },
   {
@@ -471,20 +566,25 @@ export const FORMULAS = [
     category: { lv: 'Molekulārfizika un termodinamika', en: 'Gas Laws & Thermodynamics', cs: 'Molekulová fyzika a termodynamika' },
     title: { lv: 'Ideālās gāzes vienādojums un 1. termodinamikas likums', en: 'Ideal Gas Law & First Law of Thermodynamics', cs: 'Stavová rovnice a 1. termodynamický zákon' },
     expression: 'p·V = ν·R·T  |  Q = ΔU + A  |  η = (Q₁ − Q₂) / Q₁',
-    meaning: {
-      lv: 'Klapeirona–Mendeļejeva vienādojums saista gāzes spiedienu, tilpumu un absolūto temperatūru (Kelvinos!). 1. termodinamikas likums ir enerģijas nezūdamība siltumprocesos.',
-      en: 'Relates pressure, volume, moles, and Kelvin temperature of an ideal gas. The first law expresses conservation of thermal and mechanical energy.',
-      cs: 'Stavová rovnice spojuje tlak, objem a teplotu v kelvinech. První termodynamický zákon vyjadřuje zachování energie.',
-    },
     variables: {
-      lv: 'p — spiediens (Pa); V — tilpums (m³); ν — vielas daudzums (mol); R = 8,31 J/(mol·K); T — temperatūra (K); ΔU — iekšējās enerģijas izmaiņa.',
-      en: 'p — pressure (Pa); V — volume (m³); ν (n) — moles; R = 8.31 J/(mol·K); T — temperature (K); ΔU — internal energy change.',
+      lv: 'p — spiediens (Pa); V — tilpums (m³); ν — vielas daudzums (mol); R = 8,31 J/(mol·K); T — temperatūra (K); ΔU — iekšējās enerģijas maiņa.',
+      en: 'p — pressure (Pa); V — volume (m³); ν — moles; R = 8.31 J/(mol·K); T — temperature (K); ΔU — internal energy change.',
       cs: 'p — tlak (Pa); V — objem (m³); ν — látkové množství (mol); R = 8,31; T — teplota (K); ΔU — změna vnitřní energie.',
     },
+    whenToUse: {
+      lv: 'Gāzes stāvokļa izmaiņām (izotermisks, izobārisks, izohorisks process) un siltuma mašīnas lietderības koeficientam.',
+      en: 'Ideal gas state changes and heat engine thermal efficiency calculations.',
+      cs: 'Děje s ideálním plynem a účinnost tepelných strojů.',
+    },
+    watchOut: {
+      lv: 'Temperatūra T vienmēr jāpārvērš KELVINOS: T(K) = t(°C) + 273,15! Spiediens Pa, tilpums m³.',
+      en: 'Temperature T MUST be in KELVIN: T(K) = t(°C) + 273.15! Pressure in Pa, volume in m³.',
+      cs: 'Teplotu T vždy převeď na KELVINY: T(K) = t(°C) + 273,15!',
+    },
     example: {
-      lv: 'Ja gāze saņem Q = 500 J un paveic darbu A = 200 J, tad ΔU = 500 − 200 = 300 J.',
-      en: 'If gas absorbs Q = 500 J and does A = 200 J work, ΔU = 300 J.',
-      cs: 'Přijme-li plyn Q = 500 J a vykoná práci A = 200 J, pak ΔU = 300 J.',
+      lv: '1) Gāze saņem Q = 800 J un paveic darbu A = 300 J.\n2) ΔU = Q − A = 800 − 300 = 500 J.',
+      en: '1) Gas absorbs Q = 800 J and does A = 300 J work.\n2) ΔU = Q − A = 500 J.',
+      cs: '1) Plyn přijme Q = 800 J a vykoná práci A = 300 J.\n2) ΔU = 500 J.',
     },
   },
   {
@@ -495,21 +595,25 @@ export const FORMULAS = [
     category: { lv: 'Modernā fizika un konstantes', en: 'Modern Physics & Constants', cs: 'Moderní fyzika a konstanty' },
     title: { lv: 'Fotona enerģija, E = mc² un VIAA konstantes', en: 'Photon Energy, E = mc² & Constants', cs: 'Energie fotonu, E = mc² a konstanty' },
     expression: 'E = h·ν = h·c / λ  |  E = m·c²  |  g = 9,81 m/s²,  c = 3·10⁸ m/s,  h = 6,63·10⁻³⁴ J·s',
-    meaning: {
-      lv: 'Apraksta gaismas kvanta (fotona) enerģiju un masas–enerģijas ekvivalenci kodolreakcijās, kā arī galvenās VIAA eksāmenu konstantes (kilo k=10³, mili m=10⁻³, mikro μ=10⁻⁶, nano n=10⁻⁹).',
-      en: 'Describes photon quantum energy and mass–energy equivalence, together with standard physical constants and SI prefixes.',
-      cs: 'Popisuje energii fotonu a ekvivalenci hmotnosti a energie spolu se základními fyzikálními konstantami.',
-    },
     variables: {
-      lv: 'h — Planka konstante; c — gaismas ātrums vakuumā; ν — frekvence (Hz); e = 1,6·10⁻¹⁹ C; N_A = 6,02·10²³ mol⁻¹.',
+      lv: 'h — Planka konstante; c — gaismas ātrums; ν — frekvence (Hz); e = 1,6·10⁻¹⁹ C; N_A = 6,02·10²³ mol⁻¹.',
       en: 'h — Planck’s constant; c — speed of light; ν — frequency (Hz); e = 1.6·10⁻¹⁹ C; N_A = 6.02·10²³ mol⁻¹.',
       cs: 'h — Planckova konstanta; c — rychlost světla; ν — frekvence; e = 1,6·10⁻¹⁹ C; N_A = 6,02·10²³ mol⁻¹.',
     },
+    whenToUse: {
+      lv: 'Kvantu fizikas, fotoefekta, kodolreakciju enerģijas un SI priedēkļu (k=10³, m=10⁻³, μ=10⁻⁶, n=10⁻⁹) uzdevumos.',
+      en: 'Quantum photon energy, photoelectric effect, nuclear reactions, and SI prefix conversions.',
+      cs: 'Kvantová fyzika, fotoelektrický jev, jaderné reakce a předpony SI.',
+    },
+    watchOut: {
+      lv: 'Elektronvoltus (eV) pārvērt džoulos (J), reizinot ar e = 1,6·10⁻¹⁹! Pārbaudi nanometrus (1 nm = 10⁻⁹ m).',
+      en: 'Convert electronvolts (eV) to Joules by multiplying by 1.6·10⁻¹⁹! Remember 1 nm = 10⁻⁹ m.',
+      cs: 'Elektronvolty (eV) převeď na jouly násobením 1,6·10⁻¹⁹! Pamatuj 1 nm = 10⁻⁹ m.',
+    },
     example: {
-      lv: 'Pie ν = 5·10¹⁴ Hz fotona enerģija E = 6,63·10⁻³⁴ · 5·10¹⁴ ≈ 3,315·10⁻¹⁹ J.',
-      en: 'At ν = 5·10¹⁴ Hz, photon energy E = 6.63·10⁻³⁴ · 5·10¹⁴ ≈ 3.315·10⁻¹⁹ J.',
-      cs: 'Pro ν = 5·10¹⁴ Hz je energie fotonu E ≈ 3,315·10⁻¹⁹ J.',
+      lv: '1) ν = 5·10¹⁴ Hz.\n2) E = 6,63·10⁻³⁴ · 5·10¹⁴ ≈ 3,315·10⁻¹⁹ J.',
+      en: '1) ν = 5·10¹⁴ Hz.\n2) E = 6.63·10⁻³⁴ · 5·10¹⁴ ≈ 3.315·10⁻¹⁹ J.',
+      cs: '1) ν = 5·10¹⁴ Hz.\n2) E ≈ 3,315·10⁻¹⁹ J.',
     },
   },
 ];
-

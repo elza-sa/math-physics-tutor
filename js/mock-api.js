@@ -1,11 +1,11 @@
 import { ApiError } from './api.js';
 import { FORMULAS } from './formulas-data.js';
 
-const STORAGE_KEY = 'tutor_mock_db_v2';
+const STORAGE_KEY = 'tutor_mock_db_v3';
 const SESSION_KEY = 'tutor_mock_session';
 const GUEST_BILLING_KEY = 'tutor_guest_billing';
 const FREE_AI_LIMIT = 15;
-const MONTHLY_PRICE_EUR = 5;
+const PLAN_PRICES_EUR = { free: 0, pro: 5, plus: 12 };
 
 function initialData() {
   return {
@@ -116,52 +116,84 @@ function initialData() {
       { id: 4, topicId: 'math-1-3-algebra-data', subject: 'math', prompt: 'Turpini virkni: 4, 8, 12, 16, ... Kāds ir nākamais skaitlis?', difficulty: 'beginner', correctAnswer: '20', hint: 'Katrs nākamais skaitlis palielinās par 4.', explanation: 'Likumsakarība: +4.\n16 + 4 = 20.' },
 
       { id: 5, topicId: 'math-4-6-numbers', subject: 'math', prompt: 'Aprēķini: 2,5 + 1,75 = ?', difficulty: 'beginner', correctAnswer: '4.25', hint: 'Pieraksti 2,5 kā 2,50 un saskaiti decimāldaļas zem decimāldaļām.', explanation: '2,50 + 1,75 = 4,25.' },
-      { id: 6, topicId: 'math-4-6-percent', subject: 'math', prompt: 'Prece maksā 80 EUR. Cik tā maksās pēc 25% atlaides (EUR)?', difficulty: 'beginner', correctAnswer: '60', hint: '25% ir ceturtā daļa no 80 EUR. Atņem atlaidi no sākotnējās cenas.', explanation: '25% no 80 = 0,25 · 80 = 20 EUR.\nJaunā cena: 80 − 20 = 60 EUR.' },
+      { id: 6, topicId: 'math-4-6-percent', subject: 'math', formulaRef: 'math-percent', prompt: 'Prece maksā 80 EUR. Cik tā maksās pēc 25% atlaides (EUR)?', difficulty: 'beginner', correctAnswer: '60', hint: '25% ir ceturtā daļa no 80 EUR. Atņem atlaidi no sākotnējās cenas. Formulu lapā skaties: Procentu aprēķināšana.', explanation: '25% no 80 = 0,25 · 80 = 20 EUR.\nJaunā cena: 80 − 20 = 60 EUR.' },
       { id: 7, topicId: 'math-4-6-geometry', subject: 'math', prompt: 'Taisnstūra paralēlskaldņa izmēri ir 3 cm, 4 cm un 5 cm. Kāds ir tā tilpums (cm³)?', difficulty: 'beginner', correctAnswer: '60', hint: 'Tilpums V = a · b · c.', explanation: 'V = 3 · 4 · 5 = 60 cm³.' },
       { id: 8, topicId: 'math-4-6-data', subject: 'math', prompt: 'Skolēna atzīmes ir 6, 8, 10. Kāds ir vidējais aritmētiskais?', difficulty: 'beginner', correctAnswer: '8', hint: 'Saskaiti visus skaitļus un izdali ar skaitļu skaitu (3).', explanation: '(6 + 8 + 10) / 3 = 24 / 3 = 8.' },
 
-      { id: 9, topicId: 'math-7-9-algebra', subject: 'math', prompt: 'Aprēķini izteiksmes vērtību: (10 − 3)(10 + 3)', difficulty: 'intermediate', correctAnswer: '91', hint: 'Izmanto formulu (a − b)(a + b) = a² − b².', explanation: '10² − 3² = 100 − 9 = 91.' },
-      { id: 10, topicId: 'math-7-9-equations', subject: 'math', prompt: 'Atrisini kvadrātvienādojumu x² − 5x + 6 = 0 un ievadi mazāko sakni.', difficulty: 'intermediate', correctAnswer: '2', hint: 'Pēc Vjeta teorēmas: x₁ + x₂ = 5 un x₁ · x₂ = 6.', explanation: '(x − 2)(x − 3) = 0.\nSaknes: x₁ = 2, x₂ = 3. Mazākā sakne ir 2.' },
-      { id: 11, topicId: 'math-7-9-equations', subject: 'math', prompt: 'Atrisini lineāro vienādojumu: 2x + 5 = 15', difficulty: 'beginner', correctAnswer: '5', hint: 'Atņem 5 no abām pusēm un izdali ar 2.', explanation: '2x = 10 ⇒ x = 5.' },
-      { id: 12, topicId: 'math-7-9-functions', subject: 'math', prompt: 'Aritmētiskajā progresijā a₁ = 3 un d = 4. Kāds ir 5. loceklis a₅?', difficulty: 'intermediate', correctAnswer: '19', hint: 'Lieto formulu aₙ = a₁ + (n − 1)d.', explanation: 'a₅ = 3 + (5 − 1) · 4 = 3 + 16 = 19.' },
-      { id: 13, topicId: 'math-7-9-geometry', subject: 'math', prompt: 'Taisnleņķa trijstūra katetes ir 6 cm un 8 cm. Cik gara ir hipotenūza (cm)?', difficulty: 'intermediate', correctAnswer: '10', hint: 'Pitagora teorēma: c = √(a² + b²).', explanation: 'c = √(6² + 8²) = √(36 + 64) = √100 = 10 cm.' },
+      { id: 9, topicId: 'math-7-9-algebra', subject: 'math', formulaRef: 'math-short-mult', prompt: 'Aprēķini izteiksmes vērtību: (10 − 3)(10 + 3)', difficulty: 'intermediate', correctAnswer: '91', hint: 'Izmanto formulu (a − b)(a + b) = a² − b² (skaties Formulu lapā: Saīsinātās reizināšanas formulas).', explanation: '10² − 3² = 100 − 9 = 91.' },
+      { id: 10, topicId: 'math-7-9-equations', subject: 'math', formulaRef: 'math-quadratic', prompt: 'Atrisini kvadrātvienādojumu x² − 5x + 6 = 0 un ievadi mazāko sakni.', difficulty: 'intermediate', correctAnswer: '2', hint: 'Pēc Vjeta teorēmas: x₁ + x₂ = 5 un x₁ · x₂ = 6. Formulu lapā skaties: Kvadrātvienādojuma sakņu formula un Vjeta teorēma.', explanation: '(x − 2)(x − 3) = 0.\nSaknes: x₁ = 2, x₂ = 3. Mazākā sakne ir 2.' },
+      { id: 11, topicId: 'math-7-9-equations', subject: 'math', formulaRef: 'math-linear-fn', prompt: 'Atrisini lineāro vienādojumu: 2x + 5 = 15', difficulty: 'beginner', correctAnswer: '5', hint: 'Atņem 5 no abām pusēm un izdali ar 2.', explanation: '2x = 10 ⇒ x = 5.' },
+      { id: 12, topicId: 'math-7-9-functions', subject: 'math', formulaRef: 'math-progression', prompt: 'Aritmētiskajā progresijā a₁ = 3 un d = 4. Kāds ir 5. loceklis a₅?', difficulty: 'intermediate', correctAnswer: '19', hint: 'Lieto formulu aₙ = a₁ + (n − 1)d (skaties Formulu lapā: Aritmētiskā un ģeometriskā progresija).', explanation: 'a₅ = 3 + (5 − 1) · 4 = 3 + 16 = 19.' },
+      { id: 13, topicId: 'math-7-9-geometry', subject: 'math', formulaRef: 'math-pythagoras', prompt: 'Taisnleņķa trijstūra katetes ir 6 cm un 8 cm. Cik gara ir hipotenūza (cm)?', difficulty: 'intermediate', correctAnswer: '10', hint: 'Pitagora teorēma: c = √(a² + b²). Formulu lapā skaties: Pitagora teorēma.', explanation: 'c = √(6² + 8²) = √(36 + 64) = √100 = 10 cm.' },
       { id: 14, topicId: 'math-7-9-stats', subject: 'math', prompt: 'Dota datu kopa: 3, 7, 5, 9, 11. Kāda ir šīs datu kopas mediāna?', difficulty: 'intermediate', correctAnswer: '7', hint: 'Vispirms sakārto skaitļus augošā secībā un atrodi vidējo.', explanation: 'Sakārtota rinda: 3, 5, 7, 9, 11.\nVidējais elements (mediāna) ir 7.' },
 
-      { id: 15, topicId: 'math-10-12-algebra-fn', subject: 'math', prompt: 'Ģeometriskajā progresijā b₁ = 2 un q = 3. Kāds ir 4. loceklis b₄?', difficulty: 'intermediate', correctAnswer: '54', hint: 'Izmanto bₙ = b₁ · qⁿ⁻¹.', explanation: 'b₄ = 2 · 3³ = 2 · 27 = 54.' },
-      { id: 16, topicId: 'math-10-12-trig', subject: 'math', prompt: 'Cik liels ir sin 30° (decimāldaļā)?', difficulty: 'intermediate', correctAnswer: '0.5', hint: '30°–60°–90° trijstūrī pretkatete pret hipotenūzu ir 1/2.', explanation: 'sin 30° = 1/2 = 0.5.' },
-      { id: 17, topicId: 'math-10-12-geometry', subject: 'math', prompt: 'Aprēķini vektora a⃗ = (3; 4) garumu (moduli).', difficulty: 'intermediate', correctAnswer: '5', hint: 'Modulis |a⃗| = √(x² + y²).', explanation: '|a⃗| = √(3² + 4²) = √25 = 5.' },
-      { id: 18, topicId: 'math-10-12-geometry', subject: 'math', prompt: 'Taisne iet caur punktiem A(1; 3) un B(4; 9). Kāds ir tās slīpuma koeficients k?', difficulty: 'intermediate', correctAnswer: '2', hint: 'k = (y₂ − y₁) / (x₂ − x₁).', explanation: 'k = (9 − 3) / (4 − 1) = 6 / 3 = 2.' },
-      { id: 19, topicId: 'math-10-12-combo', subject: 'math', prompt: 'Cik dažādos veidos no 5 skolēniem var izvēlēties 2 dežurantus?', difficulty: 'intermediate', correctAnswer: '10', hint: 'Secībai nav nozīmes — izmanto kombinācijas C₅² = 5! / (2! · 3!).', explanation: 'C₅² = (5 · 4) / (2 · 1) = 10.' },
+      { id: 15, topicId: 'math-10-12-algebra-fn', subject: 'math', formulaRef: 'math-progression', prompt: 'Ģeometriskajā progresijā b₁ = 2 un q = 3. Kāds ir 4. loceklis b₄?', difficulty: 'intermediate', correctAnswer: '54', hint: 'Izmanto bₙ = b₁ · qⁿ⁻¹ (skaties Formulu lapā: Progresijas).', explanation: 'b₄ = 2 · 3³ = 2 · 27 = 54.' },
+      { id: 16, topicId: 'math-10-12-trig', subject: 'math', formulaRef: 'math-right-trig', prompt: 'Cik liels ir sin 30° (decimāldaļā)?', difficulty: 'intermediate', correctAnswer: '0.5', hint: '30°–60°–90° trijstūrī pretkatete pret hipotenūzu ir 1/2. Skaties Formulu lapā: Trigonometrija.', explanation: 'sin 30° = 1/2 = 0.5.' },
+      { id: 17, topicId: 'math-10-12-geometry', subject: 'math', formulaRef: 'math-vectors', prompt: 'Aprēķini vektora a⃗ = (3; 4) garumu (moduli).', difficulty: 'intermediate', correctAnswer: '5', hint: 'Modulis |a⃗| = √(x² + y²). Formulu lapā skaties: Vektora garums.', explanation: '|a⃗| = √(3² + 4²) = √25 = 5.' },
+      { id: 18, topicId: 'math-10-12-geometry', subject: 'math', formulaRef: 'math-linear-fn', prompt: 'Taisne iet caur punktiem A(1; 3) un B(4; 9). Kāds ir tās slīpuma koeficients k?', difficulty: 'intermediate', correctAnswer: '2', hint: 'k = (y₂ − y₁) / (x₂ − x₁). Formulu lapā skaties: Lineāra funkcija un taisnes slīpums.', explanation: 'k = (9 − 3) / (4 − 1) = 6 / 3 = 2.' },
+      { id: 19, topicId: 'math-10-12-combo', subject: 'math', formulaRef: 'math-combinatorics', prompt: 'Cik dažādos veidos no 5 skolēniem var izvēlēties 2 dežurantus?', difficulty: 'intermediate', correctAnswer: '10', hint: 'Secībai nav nozīmes — izmanto kombinācijas C₅² = 5! / (2! · 3!). Skaties Formulu lapā: Kombinācijas.', explanation: 'C₅² = (5 · 4) / (2 · 1) = 10.' },
 
-      { id: 20, topicId: 'math-adv-logic-algebra', subject: 'math', prompt: 'Aprēķini: log₂ 32 = ?', difficulty: 'advanced', correctAnswer: '5', hint: 'Kādā pakāpē jākāpina 2, lai iegūtu 32?', explanation: '2⁵ = 32, tāpēc log₂ 32 = 5.' },
-      { id: 21, topicId: 'math-adv-calculus', subject: 'math', prompt: 'Dota funkcija f(x) = x³. Kāda ir atvasinājuma vērtība f\'(2)?', difficulty: 'advanced', correctAnswer: '12', hint: 'Vispirms atvasini: (xⁿ)\' = n·xⁿ⁻¹, tad ievieto x = 2.', explanation: 'f\'(x) = 3x².\nf\'(2) = 3 · 2² = 3 · 4 = 12.' },
-      { id: 22, topicId: 'math-adv-geometry', subject: 'math', prompt: 'Vektoru u⃗ = (2; 5) un v⃗ = (3; −1) skalārais reizinājums u⃗ · v⃗ = ?', difficulty: 'advanced', correctAnswer: '1', hint: 'u⃗ · v⃗ = x₁x₂ + y₁y₂.', explanation: '2 · 3 + 5 · (−1) = 6 − 5 = 1.' },
+      { id: 20, topicId: 'math-adv-logic-algebra', subject: 'math', formulaRef: 'math-logarithms', prompt: 'Aprēķini: log₂ 32 = ?', difficulty: 'advanced', correctAnswer: '5', hint: 'Kādā pakāpē jākāpina 2, lai iegūtu 32? Skaties Formulu lapā: Logaritmi.', explanation: '2⁵ = 32, tāpēc log₂ 32 = 5.' },
+      { id: 21, topicId: 'math-adv-calculus', subject: 'math', formulaRef: 'math-calculus', prompt: 'Dota funkcija f(x) = x³. Kāda ir atvasinājuma vērtība f\'(2)?', difficulty: 'advanced', correctAnswer: '12', hint: 'Vispirms atvasini: (xⁿ)\' = n·xⁿ⁻¹, tad ievieto x = 2. Skaties Formulu lapā: Atvasinājums.', explanation: 'f\'(x) = 3x².\nf\'(2) = 3 · 2² = 3 · 4 = 12.' },
+      { id: 22, topicId: 'math-adv-geometry', subject: 'math', formulaRef: 'math-vectors', prompt: 'Vektoru u⃗ = (2; 5) un v⃗ = (3; −1) skalārais reizinājums u⃗ · v⃗ = ?', difficulty: 'advanced', correctAnswer: '1', hint: 'u⃗ · v⃗ = x₁x₂ + y₁y₂. Skaties Formulu lapā: Vektoru skalārais reizinājums.', explanation: '2 · 3 + 5 · (−1) = 6 − 5 = 1.' },
       { id: 23, topicId: 'math-adv-stats', subject: 'math', prompt: 'Dispersija σ² = 16. Kāda ir standartnovirze σ?', difficulty: 'advanced', correctAnswer: '4', hint: 'Standartnovirze ir kvadrātsakne no dispersijas.', explanation: 'σ = √16 = 4.' },
 
-      // Physics exercises (covering every physics topic)
-      { id: 24, topicId: 'phys-8-intro', subject: 'physics', prompt: 'Pārveido 2,5 km metros (m).', difficulty: 'beginner', correctAnswer: '2500', hint: 'Priedēklis kilo- nozīmē 1000.', explanation: '2,5 · 1000 m = 2500 m.' },
-      { id: 25, topicId: 'phys-8-motion', subject: 'physics', prompt: 'Velosipēdists nobrauc 120 m 15 sekundēs. Kāds ir viņa vidējais ātrums (m/s)?', difficulty: 'beginner', correctAnswer: '8', hint: 'Lieto v = s / t.', explanation: 'v = 120 / 15 = 8 m/s.' },
-      { id: 26, topicId: 'phys-8-sound', subject: 'physics', prompt: 'Skaņas ātrums gaisā ir 340 m/s. Kādā attālumā (m) zibens iespēra, ja pērkonu dzirdēja pēc 3 sekundēm?', difficulty: 'beginner', correctAnswer: '1020', hint: 's = v · t.', explanation: 's = 340 m/s · 3 s = 1020 m.' },
-      { id: 27, topicId: 'phys-8-forces', subject: 'physics', prompt: 'Ķermeņa masa ir 5 kg. Kāds smaguma spēks (N) uz to darbojas? (g = 10 m/s²)', difficulty: 'beginner', correctAnswer: '50', hint: 'F_g = m · g.', explanation: 'F_g = 5 kg · 10 m/s² = 50 N.' },
-      { id: 28, topicId: 'phys-8-pressure', subject: 'physics', prompt: 'Spēks 200 N darbojas uz 0,5 m² lielu virsmu. Kāds ir spiediens (Pa)?', difficulty: 'beginner', correctAnswer: '400', hint: 'p = F / S.', explanation: 'p = 200 / 0,5 = 400 Pa.' },
-      { id: 29, topicId: 'phys-8-work', subject: 'physics', prompt: 'Pacēlājs paveic 6000 J darbu 20 sekundēs. Kāda ir tā jauda (W)?', difficulty: 'beginner', correctAnswer: '300', hint: 'N = A / t.', explanation: 'N = 6000 J / 20 s = 300 W.' },
+      // Physics exercises
+      { id: 24, topicId: 'phys-8-intro', subject: 'physics', formulaRef: 'phys-modern-constants', prompt: 'Pārveido 2,5 km metros (m).', difficulty: 'beginner', correctAnswer: '2500', hint: 'Priedēklis kilo- nozīmē 1000. Skaties Formulu lapā: SI priedēkļi.', explanation: '2,5 · 1000 m = 2500 m.' },
+      { id: 25, topicId: 'phys-8-motion', subject: 'physics', formulaRef: 'phys-velocity', prompt: 'Velosipēdists nobrauc 120 m 15 sekundēs. Kāds ir viņa vidējais ātrums (m/s)?', difficulty: 'beginner', correctAnswer: '8', hint: 'Lieto v = s / t. Formulu lapā skaties: Ātrums.', explanation: 'v = 120 / 15 = 8 m/s.' },
+      { id: 26, topicId: 'phys-8-sound', subject: 'physics', formulaRef: 'phys-velocity', prompt: 'Skaņas ātrums gaisā ir 340 m/s. Kādā attālumā (m) zibens iespēra, ja pērkonu dzirdēja pēc 3 sekundēm?', difficulty: 'beginner', correctAnswer: '1020', hint: 's = v · t. Skaties Formulu lapā: Ātrums.', explanation: 's = 340 m/s · 3 s = 1020 m.' },
+      { id: 27, topicId: 'phys-8-forces', subject: 'physics', formulaRef: 'phys-forces', prompt: 'Ķermeņa masa ir 5 kg. Kāds smaguma spēks (N) uz to darbojas? (g = 10 m/s²)', difficulty: 'beginner', correctAnswer: '50', hint: 'F_g = m · g. Formulu lapā skaties: Smaguma spēks.', explanation: 'F_g = 5 kg · 10 m/s² = 50 N.' },
+      { id: 28, topicId: 'phys-8-pressure', subject: 'physics', formulaRef: 'phys-forces', prompt: 'Spēks 200 N darbojas uz 0,5 m² lielu virsmu. Kāds ir spiediens (Pa)?', difficulty: 'beginner', correctAnswer: '400', hint: 'p = F / S. Formulu lapā skaties: Spiediens.', explanation: 'p = 200 / 0,5 = 400 Pa.' },
+      { id: 29, topicId: 'phys-8-work', subject: 'physics', formulaRef: 'phys-energy', prompt: 'Pacēlājs paveic 6000 J darbu 20 sekundēs. Kāda ir tā jauda (W)?', difficulty: 'beginner', correctAnswer: '300', hint: 'N = A / t. Formulu lapā skaties: Darbs un jauda.', explanation: 'N = 6000 J / 20 s = 300 W.' },
 
-      { id: 30, topicId: 'phys-9-heat', subject: 'physics', prompt: 'Cik kJ siltuma vajag, lai 2 kg ūdens sasildītu par Δt = 5 °C? (c = 4200 J/(kg·K))', difficulty: 'intermediate', correctAnswer: '42', hint: 'Q = c · m · Δt, pēc tam pārvērt džoulus kilodžoulos (/ 1000).', explanation: 'Q = 4200 · 2 · 5 = 42 000 J = 42 kJ.' },
-      { id: 31, topicId: 'phys-9-electric', subject: 'physics', prompt: 'Rezistora pretestība ir 6 Ω, un tam pievadīts 12 V spriegums. Kāda strāva (A) tajā plūst?', difficulty: 'intermediate', correctAnswer: '2', hint: 'Oma likums: I = U / R.', explanation: 'I = 12 V / 6 Ω = 2 A.' },
-      { id: 32, topicId: 'phys-9-circuits', subject: 'physics', prompt: 'Divi rezistori R₁ = 4 Ω un R₂ = 6 Ω saslēgti virknē. Kāda ir kopējā pretestība (Ω)?', difficulty: 'intermediate', correctAnswer: '10', hint: 'Virknes slēgumā pretestības saskaitās: R = R₁ + R₂.', explanation: 'R = 4 Ω + 6 Ω = 10 Ω.' },
+      { id: 30, topicId: 'phys-9-heat', subject: 'physics', formulaRef: 'phys-heat', prompt: 'Cik kJ siltuma vajag, lai 2 kg ūdens sasildītu par Δt = 5 °C? (c = 4200 J/(kg·K))', difficulty: 'intermediate', correctAnswer: '42', hint: 'Q = c · m · Δt, pēc tam pārvērt džoulus kilodžoulos (/ 1000). Formulu lapā skaties: Siltuma daudzums.', explanation: 'Q = 4200 · 2 · 5 = 42 000 J = 42 kJ.' },
+      { id: 31, topicId: 'phys-9-electric', subject: 'physics', formulaRef: 'phys-electricity', prompt: 'Rezistora pretestība ir 6 Ω, un tam pievadīts 12 V spriegums. Kāda strāva (A) tajā plūst?', difficulty: 'intermediate', correctAnswer: '2', hint: 'Oma likums: I = U / R. Formulu lapā skaties: Elektrība.', explanation: 'I = 12 V / 6 Ω = 2 A.' },
+      { id: 32, topicId: 'phys-9-circuits', subject: 'physics', formulaRef: 'phys-electricity', prompt: 'Divi rezistori R₁ = 4 Ω un R₂ = 6 Ω saslēgti virknē. Kāda ir kopējā pretestība (Ω)?', difficulty: 'intermediate', correctAnswer: '10', hint: 'Virknes slēgumā pretestības saskaitās: R = R₁ + R₂. Skaties Formulu lapā: Slēgumi.', explanation: 'R = 4 Ω + 6 Ω = 10 Ω.' },
       { id: 33, topicId: 'phys-9-magnetism', subject: 'physics', prompt: 'Uz 0,5 m garu vadu magnētiskajā laukā (B = 0,4 T) ar strāvu I = 5 A perpendikulāri darbojas Ampera spēks. Cik liels tas ir (N)?', difficulty: 'intermediate', correctAnswer: '1', hint: 'F = B · I · l (kad sin 90° = 1).', explanation: 'F = 0,4 · 5 · 0,5 = 1 N.' },
-      { id: 34, topicId: 'phys-9-waves-light', subject: 'physics', prompt: 'Savācējlēcas fokusa attālums ir 0,25 m. Kāds ir lēcas optiskais stiprums (dioptrijās)?', difficulty: 'intermediate', correctAnswer: '4', hint: 'D = 1 / F.', explanation: 'D = 1 / 0,25 = 4 D.' },
-      { id: 35, topicId: 'phys-9-universe', subject: 'physics', prompt: 'Gaismas ātrums ir 300 000 km/s. Cik minūtēs gaisma no Saules sasniedz Zemi (150 000 000 km)? (noapaļo līdz veselam skaitlim)', difficulty: 'beginner', correctAnswer: '8', hint: 't = s / v sekundēs, tad izdali ar 60.', explanation: 't = 150 000 000 / 300 000 = 500 s ≈ 8.33 min (veselos skaitļos 8).' },
+      { id: 34, topicId: 'phys-9-waves-light', subject: 'physics', formulaRef: 'phys-waves-optics', prompt: 'Savācējlēcas fokusa attālums ir 0,25 m. Kāds ir lēcas optiskais stiprums (dioptrijās)?', difficulty: 'intermediate', correctAnswer: '4', hint: 'D = 1 / F. Formulu lapā skaties: Lēcas formula.', explanation: 'D = 1 / 0,25 = 4 D.' },
+      { id: 35, topicId: 'phys-9-universe', subject: 'physics', formulaRef: 'phys-velocity', prompt: 'Gaismas ātrums ir 300 000 km/s. Cik minūtēs gaisma no Saules sasniedz Zemi (150 000 000 km)? (noapaļo līdz veselam skaitlim)', difficulty: 'beginner', correctAnswer: '8', hint: 't = s / v sekundēs, tad izdali ar 60.', explanation: 't = 150 000 000 / 300 000 = 500 s ≈ 8.33 min (veselos skaitļos 8).' },
 
-      { id: 36, topicId: 'phys-1-motion', subject: 'physics', prompt: 'Auto paātrinās no miera ar a = 3 m/s² t = 4 s ilgi. Kāds ir beigu ātrums (m/s)?', difficulty: 'intermediate', correctAnswer: '12', hint: 'v = v₀ + a · t, kur v₀ = 0.', explanation: 'v = 0 + 3 · 4 = 12 m/s.' },
-      { id: 37, topicId: 'phys-1-matter-heat', subject: 'physics', prompt: 'Izotermiskā procesā gāzes tilpumu samazina 3 reizes. Cik reizes palielinās spiediens?', difficulty: 'intermediate', correctAnswer: '3', hint: 'Boila–Mariota likums: p · V = const.', explanation: 'Tā kā p · V = const, samazinot V 3 reizes, p palielinās 3 reizes.' },
-      { id: 38, topicId: 'phys-1-forces-waves', subject: 'physics', prompt: 'Svārsts veic 10 pilnas svārstības 20 sekundēs. Kāds ir svārstību periods (s)?', difficulty: 'intermediate', correctAnswer: '2', hint: 'Periods T = t / N.', explanation: 'T = 20 s / 10 = 2 s.' },
-      { id: 39, topicId: 'phys-1-electromagnetism', subject: 'physics', prompt: 'Cik liels elektriskais lādiņš (C) izplūst caur vadu 10 s laikā, ja strāvas stiprums ir 3 A?', difficulty: 'intermediate', correctAnswer: '30', hint: 'q = I · t.', explanation: 'q = 3 A · 10 s = 30 C.' },
+      { id: 36, topicId: 'phys-1-motion', subject: 'physics', formulaRef: 'phys-velocity', prompt: 'Auto paātrinās no miera ar a = 3 m/s² t = 4 s ilgi. Kāds ir beigu ātrums (m/s)?', difficulty: 'intermediate', correctAnswer: '12', hint: 'v = v₀ + a · t, kur v₀ = 0. Formulu lapā skaties: Vienmērīgi paātrināta kustība.', explanation: 'v = 0 + 3 · 4 = 12 m/s.' },
+      { id: 37, topicId: 'phys-1-matter-heat', subject: 'physics', formulaRef: 'phys-thermo-gas', prompt: 'Izotermiskā procesā gāzes tilpumu samazina 3 reizes. Cik reizes palielinās spiediens?', difficulty: 'intermediate', correctAnswer: '3', hint: 'Boila–Mariota likums: p · V = const. Formulu lapā skaties: Ideālās gāzes vienādojums.', explanation: 'Tā kā p · V = const, samazinot V 3 reizes, p palielinās 3 reizes.' },
+      { id: 38, topicId: 'phys-1-forces-waves', subject: 'physics', formulaRef: 'phys-waves-optics', prompt: 'Svārsts veic 10 pilnas svārstības 20 sekundēs. Kāds ir svārstību periods (s)?', difficulty: 'intermediate', correctAnswer: '2', hint: 'Periods T = t / N. Formulu lapā skaties: Svārstību periods.', explanation: 'T = 20 s / 10 = 2 s.' },
+      { id: 39, topicId: 'phys-1-electromagnetism', subject: 'physics', formulaRef: 'phys-electricity', prompt: 'Cik liels elektriskais lādiņš (C) izplūst caur vadu 10 s laikā, ja strāvas stiprums ir 3 A?', difficulty: 'intermediate', correctAnswer: '30', hint: 'q = I · t.', explanation: 'q = 3 A · 10 s = 30 C.' },
 
-      { id: 40, topicId: 'phys-2-mechanics', subject: 'physics', prompt: 'Ķermenis ar masu 3 kg kustas ar ātrumu 6 m/s. Kāds ir tā impulss (kg·m/s)?', difficulty: 'advanced', correctAnswer: '18', hint: 'p = m · v.', explanation: 'p = 3 kg · 6 m/s = 18 kg·m/s.' },
-      { id: 41, topicId: 'phys-2-thermo', subject: 'physics', prompt: 'Siltuma mašīna no sildītāja saņem 1000 J siltuma un dzesētājam atdod 600 J. Kāds ir lietderības koeficients (%)?', difficulty: 'advanced', correctAnswer: '40', hint: 'η = ((Q₁ − Q₂) / Q₁) · 100%.', explanation: 'η = ((1000 − 600) / 1000) · 100% = 40%.' },
-      { id: 42, topicId: 'phys-2-electrodynamics', subject: 'physics', prompt: 'Maiņstrāvas frekvence Eiropā ir 50 Hz. Kāds ir tās periods (ms)?', difficulty: 'advanced', correctAnswer: '20', hint: 'T = 1 / f sekundēs; 1 s = 1000 ms.', explanation: 'T = 1 / 50 = 0,02 s = 20 ms.' },
-      { id: 43, topicId: 'phys-2-optics-modern', subject: 'physics', prompt: 'Radioaktīvā izotopa pussabrukšanas periods ir 4 dienas. Cik % sākotnējo kodolu paliks pēc 8 dienām?', difficulty: 'advanced', correctAnswer: '25', hint: '8 dienas ir 2 pussabrukšanas periodi: (1/2)².', explanation: 'Pēc 1 perioda paliek 50%, pēc 2 periodiem — 25%.' },
+      { id: 40, topicId: 'phys-2-mechanics', subject: 'physics', formulaRef: 'phys-forces', prompt: 'Ķermenis ar masu 3 kg kustas ar ātrumu 6 m/s. Kāds ir tā impulss (kg·m/s)?', difficulty: 'advanced', correctAnswer: '18', hint: 'p = m · v.', explanation: 'p = 3 kg · 6 m/s = 18 kg·m/s.' },
+      { id: 41, topicId: 'phys-2-thermo', subject: 'physics', formulaRef: 'phys-thermo-gas', prompt: 'Siltuma mašīna no sildītāja saņem 1000 J siltuma un dzesētājam atdod 600 J. Kāds ir lietderības koeficients (%)?', difficulty: 'advanced', correctAnswer: '40', hint: 'η = ((Q₁ − Q₂) / Q₁) · 100%. Formulu lapā skaties: Termodinamika.', explanation: 'η = ((1000 − 600) / 1000) · 100% = 40%.' },
+      { id: 42, topicId: 'phys-2-electrodynamics', subject: 'physics', formulaRef: 'phys-waves-optics', prompt: 'Maiņstrāvas frekvence Eiropā ir 50 Hz. Kāds ir tās periods (ms)?', difficulty: 'advanced', correctAnswer: '20', hint: 'T = 1 / f sekundēs; 1 s = 1000 ms. Skaties Formulu lapā: Periods.', explanation: 'T = 1 / 50 = 0,02 s = 20 ms.' },
+      { id: 43, topicId: 'phys-2-optics-modern', subject: 'physics', formulaRef: 'phys-modern-constants', prompt: 'Radioaktīvā izotopa pussabrukšanas periods ir 4 dienas. Cik % sākotnējo kodolu paliks pēc 8 dienām?', difficulty: 'advanced', correctAnswer: '25', hint: '8 dienas ir 2 pussabrukšanas periodi: (1/2)².', explanation: 'Pēc 1 perioda paliek 50%, pēc 2 periodiem — 25%.' },
+
+      // Exam preparation problems (extensible category: 'exam')
+      { id: 44, topicId: 'math-7-9-equations', subject: 'math', category: 'exam', examLevel: '9. klase CE', formulaRef: 'math-quadratic', prompt: '[CE 9. kl.] Taisnstūra laukums ir 48 cm², bet viena mala ir par 2 cm garāka nekā otra. Cik cm gara ir īsākā mala?', difficulty: 'intermediate', correctAnswer: '6', hint: 'Apzīmē īsāko malu ar x un sastādi kvadrātvienādojumu x(x + 2) = 48. Formulu lapā skaties: Kvadrātvienādojuma sakņu formula.', explanation: '1) x² + 2x − 48 = 0.\n2) D = 4 + 192 = 196, √D = 14.\n3) x₁ = (−2 + 14)/2 = 6 cm (der, jo > 0).' },
+      { id: 45, topicId: 'math-10-12-trig', subject: 'math', category: 'exam', examLevel: 'Vidusskola I (Optimālais)', formulaRef: 'math-right-trig', prompt: '[CE Vidusskola I] Aprēķini taisnleņķa trijstūra hipotenūzas garumu (cm), ja šaurais leņķis ir 30° un tā pretkatete ir 7 cm.', difficulty: 'intermediate', correctAnswer: '14', hint: 'Formulu lapā skaties: Trigonometrija taisnleņķa trijstūrī (sin α = pretkatete / hipotenūza).', explanation: '1) sin 30° = 7 / c.\n2) 0,5 = 7 / c ⇒ c = 14 cm.' },
+      { id: 46, topicId: 'phys-1-motion', subject: 'physics', category: 'exam', examLevel: 'Vidusskola I (Optimālais)', formulaRef: 'phys-velocity', prompt: '[CE Fizika I] Bumba brīvi krīt no miera stāvokļa 2 sekundes (g = 9,8 m/s²). Cik metrus tā nolido?', difficulty: 'intermediate', correctAnswer: '19.6', hint: 'Formulu lapā skaties: Vienmērīgi paātrināta kustība s = v₀·t + (a·t²)/2 ar v₀ = 0 un a = g.', explanation: '1) v₀ = 0, a = 9,8 m/s², t = 2 s.\n2) s = 0,5 · 9,8 · 2² = 19,6 m.' },
+      { id: 47, topicId: 'phys-2-thermo', subject: 'physics', category: 'exam', examLevel: 'Vidusskola II (Augstākais)', formulaRef: 'phys-thermo-gas', prompt: '[CE Fizika II] Ideālai gāzei pievada 800 J siltuma, un gāze izplešoties paveic 300 J darbu. Par cik J pieaug gāzes iekšējā enerģija?', difficulty: 'advanced', correctAnswer: '500', hint: 'Formulu lapā skaties: 1. termodinamikas likums Q = ΔU + A.', explanation: '1) Q = ΔU + A ⇒ ΔU = Q − A.\n2) ΔU = 800 − 300 = 500 J.' },
+    ],
+    assignments: [
+      {
+        id: 1,
+        exerciseId: 10,
+        topicId: 'math-7-9-equations',
+        studentId: 1,
+        classGroup: '9.A klase',
+        dueDate: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10),
+        status: 'assigned',
+        assignedBy: 2,
+        createdAt: new Date(Date.now() - 86400000).toISOString(),
+        completedAt: null,
+      },
+      {
+        id: 2,
+        exerciseId: 36,
+        topicId: 'phys-1-motion',
+        studentId: 1,
+        classGroup: '10.B klase',
+        dueDate: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+        status: 'assigned',
+        assignedBy: 2,
+        createdAt: new Date(Date.now() - 43200000).toISOString(),
+        completedAt: null,
+      },
     ],
     progress: [
       {
@@ -211,6 +243,7 @@ function loadDB() {
   try {
     const parsed = JSON.parse(json);
     if (!parsed.payments) parsed.payments = [];
+    if (!parsed.assignments) parsed.assignments = [];
     return parsed;
   } catch {
     const data = initialData();
@@ -250,12 +283,23 @@ function saveGuestBilling(billing) {
   localStorage.setItem(GUEST_BILLING_KEY, JSON.stringify(billing));
 }
 
+function resolvePlan(accountOrGuest) {
+  if (!accountOrGuest) return 'free';
+  if (accountOrGuest.role === 'teacher' || accountOrGuest.role === 'admin') return 'plus';
+  if (accountOrGuest.plan !== 'pro' && accountOrGuest.plan !== 'plus') return 'free';
+  if (accountOrGuest.subscriptionExpiresAt && new Date(accountOrGuest.subscriptionExpiresAt).getTime() <= Date.now()) {
+    return 'free';
+  }
+  return accountOrGuest.plan;
+}
+
 function isUserPro(accountOrGuest) {
-  if (!accountOrGuest) return false;
-  if (accountOrGuest.role === 'teacher' || accountOrGuest.role === 'admin') return true;
-  if (accountOrGuest.plan !== 'pro') return false;
-  if (!accountOrGuest.subscriptionExpiresAt) return true;
-  return new Date(accountOrGuest.subscriptionExpiresAt).getTime() > Date.now();
+  const plan = resolvePlan(accountOrGuest);
+  return plan === 'pro' || plan === 'plus';
+}
+
+function isUserPlus(accountOrGuest) {
+  return resolvePlan(accountOrGuest) === 'plus';
 }
 
 function generateAiReply(question, lang = 'lv') {
@@ -373,37 +417,44 @@ export async function handle(method, path, body) {
     if (session) {
       const user = db.users.find((u) => u.id === session.id);
       if (user) {
-        const pro = isUserPro(user);
+        const plan = resolvePlan(user);
+        const pro = plan === 'pro' || plan === 'plus';
+        const plus = plan === 'plus';
         const used = user.aiQuestionsUsed || 0;
         const payments = db.payments.filter((p) => p.userId === user.id);
         return {
-          plan: pro ? 'pro' : 'free',
+          plan,
           isPro: pro,
+          isPlus: plus,
           aiQuestionsUsed: used,
           aiQuestionsLimit: FREE_AI_LIMIT,
           aiQuestionsRemaining: pro ? null : Math.max(0, FREE_AI_LIMIT - used),
           subscriptionExpiresAt: user.subscriptionExpiresAt || null,
-          monthlyPriceEur: MONTHLY_PRICE_EUR,
+          monthlyPriceEur: PLAN_PRICES_EUR[plan] ?? 0,
           payments,
         };
       }
     }
     const guest = loadGuestBilling();
-    const pro = isUserPro(guest);
+    const plan = resolvePlan(guest);
+    const pro = plan === 'pro' || plan === 'plus';
     return {
-      plan: pro ? 'pro' : 'free',
+      plan,
       isPro: pro,
+      isPlus: plan === 'plus',
       aiQuestionsUsed: guest.aiQuestionsUsed || 0,
       aiQuestionsLimit: FREE_AI_LIMIT,
       aiQuestionsRemaining: pro ? null : Math.max(0, FREE_AI_LIMIT - (guest.aiQuestionsUsed || 0)),
       subscriptionExpiresAt: guest.subscriptionExpiresAt || null,
-      monthlyPriceEur: MONTHLY_PRICE_EUR,
+      monthlyPriceEur: PLAN_PRICES_EUR[plan] ?? 0,
       payments: guest.payments || [],
     };
   }
 
   if (method === 'POST' && urlPath === '/billing/checkout') {
-    const { cardHolder = '', cardNumber = '', expiry = '', cvv = '' } = body || {};
+    const { plan = 'pro', cardHolder = '', cardNumber = '', expiry = '', cvv = '' } = body || {};
+    const chosenPlan = plan === 'plus' ? 'plus' : 'pro';
+    const priceEur = PLAN_PRICES_EUR[chosenPlan] ?? 5;
     const digits = String(cardNumber).replace(/\s+/g, '');
     if (cardHolder.trim().length < 2 || !/^\d{16}$/.test(digits) || !/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry.trim()) || !/^\d{3,4}$/.test(cvv.trim())) {
       throw new ApiError(400, 'invalid_payment', 'Invalid payment card details');
@@ -413,8 +464,8 @@ export async function handle(method, path, body) {
     const payment = {
       id: 'TXN-' + Date.now().toString(36).toUpperCase(),
       userId: session ? session.id : 0,
-      plan: 'pro_monthly',
-      amountEur: MONTHLY_PRICE_EUR,
+      plan: chosenPlan === 'plus' ? 'plus_monthly' : 'pro_monthly',
+      amountEur: priceEur,
       currency: 'EUR',
       cardLast4: digits.slice(-4),
       cardHolder: cardHolder.trim(),
@@ -426,41 +477,43 @@ export async function handle(method, path, body) {
     if (session) {
       const user = db.users.find((u) => u.id === session.id);
       if (user) {
-        user.plan = 'pro';
+        user.plan = chosenPlan;
         user.subscriptionExpiresAt = expires;
         db.payments.unshift(payment);
         saveDB(db);
-        setSession({ ...session, plan: 'pro' });
+        setSession({ ...session, plan: chosenPlan });
         return {
           payment,
           subscription: {
-            plan: 'pro',
+            plan: chosenPlan,
             isPro: true,
+            isPlus: chosenPlan === 'plus',
             aiQuestionsUsed: user.aiQuestionsUsed || 0,
             aiQuestionsLimit: FREE_AI_LIMIT,
             aiQuestionsRemaining: null,
             subscriptionExpiresAt: expires,
-            monthlyPriceEur: MONTHLY_PRICE_EUR,
+            monthlyPriceEur: priceEur,
           },
         };
       }
     }
 
     const guest = loadGuestBilling();
-    guest.plan = 'pro';
+    guest.plan = chosenPlan;
     guest.subscriptionExpiresAt = expires;
     guest.payments = [payment, ...(guest.payments || [])];
     saveGuestBilling(guest);
     return {
       payment,
       subscription: {
-        plan: 'pro',
+        plan: chosenPlan,
         isPro: true,
+        isPlus: chosenPlan === 'plus',
         aiQuestionsUsed: guest.aiQuestionsUsed || 0,
         aiQuestionsLimit: FREE_AI_LIMIT,
         aiQuestionsRemaining: null,
         subscriptionExpiresAt: expires,
-        monthlyPriceEur: MONTHLY_PRICE_EUR,
+        monthlyPriceEur: priceEur,
       },
     };
   }
@@ -485,29 +538,20 @@ export async function handle(method, path, body) {
 
   // --- FORMULAS ---
   if (method === 'GET' && urlPath === '/formulas') {
-    let pro = false;
+    let plan = 'free';
     if (session) {
       const user = db.users.find((u) => u.id === session.id);
-      pro = isUserPro(user);
+      plan = resolvePlan(user);
     } else {
-      pro = isUserPro(loadGuestBilling());
+      plan = resolvePlan(loadGuestBilling());
     }
-    const items = FORMULAS.map((f) => {
-      if (pro || f.preview) {
-        return { ...f, locked: false };
-      }
-      return {
-        id: f.id,
-        subject: f.subject,
-        level: f.level,
-        preview: f.preview,
-        category: f.category,
-        title: f.title,
-        expression: '••• Pro Plan (€5.00/month) •••',
-        locked: true,
-      };
-    });
-    return { isPro: pro, formulas: items };
+    const pro = plan === 'pro' || plan === 'plus';
+    const plus = plan === 'plus';
+    const items = FORMULAS.map((f) => ({
+      ...f,
+      locked: !pro && !f.preview,
+    }));
+    return { plan, isPro: pro, isPlus: plus, formulas: items };
   }
 
   // --- AI TUTOR ASK (15 free limit) ---
@@ -595,7 +639,12 @@ export async function handle(method, path, body) {
   // --- EXERCISES ---
   if (method === 'GET' && urlPath === '/exercises') {
     const topic = params.get('topic');
-    return topic ? db.exercises.filter((e) => e.topicId === topic) : db.exercises;
+    const category = params.get('category');
+    return db.exercises.filter((e) => {
+      if (topic && e.topicId !== topic) return false;
+      if (category && (e.category || 'practice') !== category) return false;
+      return true;
+    });
   }
 
   if (method === 'POST' && urlPath === '/exercises') {
@@ -612,10 +661,78 @@ export async function handle(method, path, body) {
       correctAnswer: String(body.correctAnswer).trim(),
       hint: body.hint || '',
       explanation: body.explanation || '',
+      formulaRef: body.formulaRef || null,
+      category: body.category || 'practice',
+      examLevel: body.examLevel || null,
     };
     db.exercises.push(newEx);
     saveDB(db);
     return newEx;
+  }
+
+  // --- ASSIGNMENTS ---
+  if (method === 'GET' && urlPath === '/assignments') {
+    if (!session) {
+      throw new ApiError(401, 'unauthorized', 'Not authenticated');
+    }
+    const isStaff = session.role === 'teacher' || session.role === 'admin';
+    const items = (db.assignments || []).filter((a) => isStaff || a.studentId === session.id || a.studentId === null);
+    return items.map((a) => {
+      const ex = db.exercises.find((e) => e.id === a.exerciseId);
+      const top = db.topics.find((t) => t.id === a.topicId);
+      const stu = db.users.find((u) => u.id === a.studentId);
+      return {
+        ...a,
+        prompt: ex?.prompt || '',
+        topicTitle: top?.title || a.topicId,
+        subject: top?.subject || ex?.subject || 'math',
+        studentName: stu?.username || null,
+      };
+    });
+  }
+
+  if (method === 'POST' && urlPath === '/assignments') {
+    if (!session || (session.role !== 'teacher' && session.role !== 'admin')) {
+      throw new ApiError(403, 'forbidden', 'Only instructors can assign exercises');
+    }
+    const ex = db.exercises.find((e) => e.id === Number(body.exerciseId));
+    if (!ex) throw new ApiError(404, 'generic', 'Exercise not found');
+    const created = {
+      id: Date.now(),
+      exerciseId: ex.id,
+      topicId: body.topicId || ex.topicId,
+      studentId: body.studentId ? Number(body.studentId) : null,
+      classGroup: (body.classGroup || '9.A klase').trim(),
+      dueDate: body.dueDate || null,
+      status: 'assigned',
+      assignedBy: session.id,
+      createdAt: new Date().toISOString(),
+      completedAt: null,
+    };
+    db.assignments.unshift(created);
+    saveDB(db);
+    return created;
+  }
+
+  if (method === 'POST' && urlPath.startsWith('/assignments/') && urlPath.endsWith('/complete')) {
+    if (!session) throw new ApiError(401, 'unauthorized', 'Not authenticated');
+    const id = Number(urlPath.replace('/assignments/', '').replace('/complete', ''));
+    const item = (db.assignments || []).find((a) => a.id === id);
+    if (!item) throw new ApiError(404, 'generic', 'Assignment not found');
+    item.status = 'completed';
+    item.completedAt = new Date().toISOString();
+    saveDB(db);
+    return { id: item.id, status: item.status, completedAt: item.completedAt };
+  }
+
+  if (method === 'DELETE' && urlPath.startsWith('/assignments/')) {
+    if (!session || (session.role !== 'teacher' && session.role !== 'admin')) {
+      throw new ApiError(403, 'forbidden', 'Only instructors can delete assignments');
+    }
+    const id = Number(urlPath.replace('/assignments/', ''));
+    db.assignments = (db.assignments || []).filter((a) => a.id !== id);
+    saveDB(db);
+    return { ok: true };
   }
 
   if (method === 'DELETE' && urlPath.startsWith('/exercises/')) {
@@ -735,7 +852,47 @@ export async function handle(method, path, body) {
     });
   }
 
+  // --- ADMIN USERS ---
+  if (method === 'GET' && urlPath === '/admin/users') {
+    if (!session || session.role !== 'admin') {
+      throw new ApiError(403, 'forbidden', 'Admin access required');
+    }
+    return db.users.map((u) => ({
+      id: u.id,
+      username: u.username,
+      email: u.email,
+      role: u.role,
+      plan: u.plan || 'free',
+      aiQuestionsUsed: u.aiQuestionsUsed || 0,
+      created_at: u.created_at,
+    }));
+  }
+
+  if (method === 'PUT' && urlPath.startsWith('/admin/users/')) {
+    if (!session || session.role !== 'admin') {
+      throw new ApiError(403, 'forbidden', 'Admin access required');
+    }
+    const id = Number(urlPath.replace('/admin/users/', ''));
+    const user = db.users.find((u) => u.id === id);
+    if (!user) throw new ApiError(404, 'user_not_found', 'User not found');
+    if (body?.role && ['student', 'teacher', 'admin'].includes(body.role)) user.role = body.role;
+    if (body?.plan && ['free', 'pro', 'plus'].includes(body.plan)) user.plan = body.plan;
+    saveDB(db);
+    return {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      plan: user.plan || 'free',
+      aiQuestionsUsed: user.aiQuestionsUsed || 0,
+      created_at: user.created_at,
+    };
+  }
+
   if (method === 'POST' && urlPath === '/admin/ai/recalibrate') {
+    if (!session || session.role !== 'admin') {
+      throw new ApiError(403, 'forbidden', 'Admin access required');
+    }
     return { ok: true, message: 'AI Recommendation models successfully updated.' };
   }
 

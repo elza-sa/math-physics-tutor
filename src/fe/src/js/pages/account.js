@@ -16,6 +16,7 @@ async function initAccount() {
   topicMap = new Map(topics.map((item) => [item.id, item]));
 
   renderUserInfo();
+  await renderAssignments();
   await renderProgress();
   await renderRecommendations();
   await renderBilling();
@@ -26,6 +27,38 @@ function renderUserInfo() {
   $('info-username').textContent = currentUser.username;
   $('info-role').textContent = t(`auth.role${currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)}`);
   $('info-joined').textContent = formatDateTime(currentUser.created_at);
+}
+
+async function renderAssignments() {
+  const body = $('my-assignments-body');
+  if (!body) return;
+  const items = await api.getAssignments().catch(() => []);
+
+  if (items.length === 0) {
+    body.innerHTML = `<tr><td colspan="6" class="empty">${esc(t('common.empty'))}</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = items.map((a) => {
+    const topicObj = topicMap.get(a.topicId) || { id: a.topicId, title: a.topicTitle || a.topicId };
+    const topicTitle = locTopic(topicObj).title;
+    const promptText = locExercise({ id: a.exerciseId, prompt: a.prompt }).prompt;
+    const isDone = a.status === 'completed';
+    const solveHref = `home.html?topic=${encodeURIComponent(a.topicId)}&exercise=${encodeURIComponent(a.exerciseId)}&assignment=${encodeURIComponent(a.id)}#practice`;
+
+    return `
+    <tr>
+      <td>${esc(topicTitle)}</td>
+      <td>${esc(promptText)}</td>
+      <td>${esc(a.classGroup || '–')}</td>
+      <td>${esc(a.dueDate || '–')}</td>
+      <td><span class="badge ${isDone ? 'badge--success' : 'badge--warning'}">${esc(t(isDone ? 'assign.statusCompleted' : 'assign.statusAssigned'))}</span></td>
+      <td class="cluster">
+        <a href="${solveHref}" class="btn btn--sm btn--secondary">${esc(t('account.solveBtn'))}</a>
+        ${!isDone ? `<button type="button" class="btn btn--sm" data-complete-assignment="${esc(a.id)}">${esc(t('account.markDoneBtn'))}</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
 }
 
 async function renderProgress() {
@@ -77,7 +110,7 @@ async function renderRecommendations() {
       </div>
       <p class="text-sm text-muted">${esc(locRecommendationReason(r))}</p>
       <div>
-        <a href="home.html#practice" class="btn btn--sm">
+        <a href="home.html?topic=${encodeURIComponent(r.topic.id)}#practice" class="btn btn--sm">
           ${esc(t('table.practiceAction'))}
         </a>
       </div>
@@ -88,18 +121,21 @@ async function renderBilling() {
   const billing = await api.getBillingStatus().catch(() => ({
     plan: 'free',
     isPro: false,
+    isPlus: false,
     aiQuestionsUsed: 0,
     aiQuestionsLimit: 15,
     payments: [],
   }));
 
+  const plan = billing.plan || (billing.isPro ? 'pro' : 'free');
   const badge = $('billing-plan-badge');
   if (badge) {
     badge.className = billing.isPro ? 'badge badge--success' : 'badge badge--warning';
-    badge.textContent = billing.isPro ? 'PRO · €5/mo' : 'FREE';
+    badge.textContent = plan === 'plus' ? 'PLUS · €12/mo' : billing.isPro ? 'PRO · €5/mo' : 'FREE';
   }
 
-  $('billing-plan-name').textContent = t(billing.isPro ? 'billing.planPro' : 'billing.planFree');
+  const planKey = plan === 'plus' ? 'billing.planPlus' : billing.isPro ? 'billing.planPro' : 'billing.planFree';
+  $('billing-plan-name').textContent = t(planKey);
   $('billing-ai-usage').textContent = billing.isPro
     ? `${billing.aiQuestionsUsed ?? 0} (∞)`
     : `${billing.aiQuestionsUsed ?? 0} / ${billing.aiQuestionsLimit ?? 15}`;
@@ -111,9 +147,11 @@ async function renderBilling() {
     $('billing-valid-until').textContent = billing.subscriptionExpiresAt ? formatDateTime(billing.subscriptionExpiresAt) : '–';
   }
 
-  const upgradeBtn = $('account-upgrade-btn');
+  const upgradeProBtn = $('account-upgrade-btn');
+  const upgradePlusBtn = $('account-upgrade-plus-btn');
   const cancelBtn = $('account-cancel-btn');
-  if (upgradeBtn) upgradeBtn.hidden = billing.isPro;
+  if (upgradeProBtn) upgradeProBtn.hidden = billing.isPro;
+  if (upgradePlusBtn) upgradePlusBtn.hidden = plan === 'plus';
   if (cancelBtn) cancelBtn.hidden = !billing.isPro || currentUser.role !== 'student';
 
   const body = $('billing-history-body');
@@ -124,18 +162,32 @@ async function renderBilling() {
     return;
   }
 
-  body.innerHTML = payments.map((p) => `
+  body.innerHTML = payments.map((p) => {
+    const pNameKey = p.plan === 'plus_monthly' ? 'payment.planPlusName' : 'payment.planProName';
+    return `
     <tr>
       <td>${esc(formatDateTime(p.paidAt))}</td>
-      <td>${esc(t('payment.planName'))}</td>
+      <td>${esc(t(pNameKey))}</td>
       <td><strong>€${Number(p.amountEur || 5).toFixed(2)}</strong></td>
       <td>•••• ${esc(p.cardLast4)}</td>
       <td><span class="badge badge--success">${esc(t('billing.statusPaid'))}</span></td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 }
 
+$('my-assignments-body')?.addEventListener('click', async (event) => {
+  const btn = event.target.closest('[data-complete-assignment]');
+  if (!btn) return;
+  await api.completeAssignment(btn.dataset.completeAssignment).catch(alert);
+  await renderAssignments();
+});
+
 $('account-upgrade-btn')?.addEventListener('click', () => {
-  $('payment-modal')?.open();
+  $('payment-modal')?.open('pro');
+});
+
+$('account-upgrade-plus-btn')?.addEventListener('click', () => {
+  $('payment-modal')?.open('plus');
 });
 
 $('account-cancel-btn')?.addEventListener('click', async () => {
@@ -147,6 +199,7 @@ document.addEventListener('subscriptionchange', () => renderBilling());
 document.addEventListener('langchange', () => {
   if (currentUser) {
     renderUserInfo();
+    renderAssignments();
     renderProgress();
     renderRecommendations();
     renderBilling();

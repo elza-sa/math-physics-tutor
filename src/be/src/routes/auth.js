@@ -41,9 +41,10 @@ router.post('/sign-up', async (req, res) => {
   if (existing.length) throw new ApiError(409, 'user_exists', 'User already exists');
 
   try {
+    const plan = body.role === 'teacher' || body.role === 'admin' ? 'pro' : 'free';
     const { rows } = await query(
-      `INSERT INTO users (username, password, email, role) VALUES ($1, $2, $3, $4) RETURNING ${USER_COLS}`,
-      [body.username, await hashPassword(body.password), body.email, body.role],
+      `INSERT INTO users (username, password, email, role, plan) VALUES ($1, $2, $3, $4, $5) RETURNING ${USER_COLS}`,
+      [body.username, await hashPassword(body.password), body.email, body.role, plan],
     );
     res.status(201).json(rows[0]);
   } catch (error) {

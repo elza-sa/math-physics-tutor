@@ -7,9 +7,14 @@ const { parse, z } = require('../validation');
 const router = express.Router();
 
 const FREE_AI_LIMIT = 15;
-const MONTHLY_PRICE_EUR = 5;
+const PLAN_PRICES_EUR = {
+  free: 0,
+  pro: 5,
+  plus: 12,
+};
 
 const checkoutSchema = z.object({
+  plan: z.enum(['pro', 'plus']).optional().default('pro'),
   cardHolder: z.string().trim().min(2).max(255),
   cardNumber: z.string().transform((v) => v.replace(/\s+/g, '')).pipe(z.string().regex(/^\d{16}$/)),
   expiry: z.string().trim().regex(/^(0[1-9]|1[0-2])\/\d{2}$/),
@@ -21,12 +26,23 @@ const aiAskSchema = z.object({
   lang: z.enum(['lv', 'en', 'cs']).optional().default('lv'),
 });
 
+function resolvePlan(user) {
+  if (!user) return 'free';
+  if (user.role === 'teacher' || user.role === 'admin') return 'plus';
+  if (user.plan !== 'pro' && user.plan !== 'plus') return 'free';
+  if (user.subscription_expires_at && new Date(user.subscription_expires_at).getTime() <= Date.now()) {
+    return 'free';
+  }
+  return user.plan;
+}
+
 function isProUser(user) {
-  if (!user) return false;
-  if (user.role === 'teacher' || user.role === 'admin') return true;
-  if (user.plan !== 'pro') return false;
-  if (!user.subscription_expires_at) return true;
-  return new Date(user.subscription_expires_at).getTime() > Date.now();
+  const plan = resolvePlan(user);
+  return plan === 'pro' || plan === 'plus';
+}
+
+function isPlusUser(user) {
+  return resolvePlan(user) === 'plus';
 }
 
 function generateAiReply(question, lang = 'lv') {
@@ -56,16 +72,19 @@ router.get('/billing/status', async (req, res) => {
     return res.json({
       plan: 'free',
       isPro: false,
+      isPlus: false,
       aiQuestionsUsed: 0,
       aiQuestionsLimit: FREE_AI_LIMIT,
       aiQuestionsRemaining: FREE_AI_LIMIT,
       subscriptionExpiresAt: null,
-      monthlyPriceEur: MONTHLY_PRICE_EUR,
+      monthlyPriceEur: 0,
       payments: [],
     });
   }
 
-  const pro = isProUser(req.user);
+  const plan = resolvePlan(req.user);
+  const pro = plan === 'pro' || plan === 'plus';
+  const plus = plan === 'plus';
   const used = req.user.ai_questions_used || 0;
   const { rows: payments } = await query(
     `SELECT payment_id AS id, plan, amount_eur::float AS "amountEur", currency,
@@ -76,18 +95,19 @@ router.get('/billing/status', async (req, res) => {
   );
 
   res.json({
-    plan: pro ? 'pro' : 'free',
+    plan,
     isPro: pro,
+    isPlus: plus,
     aiQuestionsUsed: used,
     aiQuestionsLimit: FREE_AI_LIMIT,
     aiQuestionsRemaining: pro ? null : Math.max(0, FREE_AI_LIMIT - used),
     subscriptionExpiresAt: req.user.subscription_expires_at || null,
-    monthlyPriceEur: MONTHLY_PRICE_EUR,
+    monthlyPriceEur: PLAN_PRICES_EUR[plan] ?? 0,
     payments,
   });
 });
 
-// POST /billing/checkout (Simulated €5.00/month card checkout)
+// POST /billing/checkout (Simulated €5/mo Pro or €12/mo Plus checkout)
 router.post('/billing/checkout', async (req, res) => {
   let body;
   try {
@@ -96,32 +116,36 @@ router.post('/billing/checkout', async (req, res) => {
     throw new ApiError(400, 'invalid_payment', 'Invalid card details');
   }
 
+  const chosenPlan = body.plan || 'pro';
+  const priceEur = PLAN_PRICES_EUR[chosenPlan] ?? 5;
+  const paymentPlanCode = chosenPlan === 'plus' ? 'plus_monthly' : 'pro_monthly';
   const validUntil = new Date(Date.now() + 30 * 86400000).toISOString();
   const last4 = body.cardNumber.slice(-4);
 
   if (req.user) {
     await query(
-      `UPDATE users SET plan = 'pro', subscription_expires_at = $1, updated_at = now() WHERE user_id = $2`,
-      [validUntil, req.user.user_id],
+      `UPDATE users SET plan = $1, subscription_expires_at = $2, updated_at = now() WHERE user_id = $3`,
+      [chosenPlan, validUntil, req.user.user_id],
     );
     const { rows } = await query(
       `INSERT INTO payments (user_id, plan, amount_eur, currency, card_last4, card_holder, status, valid_until)
-       VALUES ($1, 'pro_monthly', $2, 'EUR', $3, $4, 'paid', $5)
+       VALUES ($1, $2, $3, 'EUR', $4, $5, 'paid', $6)
        RETURNING payment_id AS id, plan, amount_eur::float AS "amountEur", currency,
                  card_last4 AS "cardLast4", card_holder AS "cardHolder", status,
                  paid_at AS "paidAt", valid_until AS "validUntil"`,
-      [req.user.user_id, MONTHLY_PRICE_EUR, last4, body.cardHolder, validUntil],
+      [req.user.user_id, paymentPlanCode, priceEur, last4, body.cardHolder, validUntil],
     );
     return res.json({
       payment: rows[0],
       subscription: {
-        plan: 'pro',
+        plan: chosenPlan,
         isPro: true,
+        isPlus: chosenPlan === 'plus',
         aiQuestionsUsed: req.user.ai_questions_used || 0,
         aiQuestionsLimit: FREE_AI_LIMIT,
         aiQuestionsRemaining: null,
         subscriptionExpiresAt: validUntil,
-        monthlyPriceEur: MONTHLY_PRICE_EUR,
+        monthlyPriceEur: priceEur,
       },
     });
   }
@@ -129,8 +153,8 @@ router.post('/billing/checkout', async (req, res) => {
   return res.json({
     payment: {
       id: 'TXN-' + Date.now().toString(36).toUpperCase(),
-      plan: 'pro_monthly',
-      amountEur: MONTHLY_PRICE_EUR,
+      plan: paymentPlanCode,
+      amountEur: priceEur,
       currency: 'EUR',
       cardLast4: last4,
       cardHolder: body.cardHolder,
@@ -139,13 +163,14 @@ router.post('/billing/checkout', async (req, res) => {
       validUntil,
     },
     subscription: {
-      plan: 'pro',
+      plan: chosenPlan,
       isPro: true,
+      isPlus: chosenPlan === 'plus',
       aiQuestionsUsed: 0,
       aiQuestionsLimit: FREE_AI_LIMIT,
       aiQuestionsRemaining: null,
       subscriptionExpiresAt: validUntil,
-      monthlyPriceEur: MONTHLY_PRICE_EUR,
+      monthlyPriceEur: priceEur,
     },
   });
 });
@@ -180,6 +205,7 @@ router.post('/ai/ask', async (req, res) => {
     return res.json({
       answer: generateAiReply(body.question, body.lang),
       isPro: pro,
+      isPlus: isPlusUser(req.user),
       aiQuestionsUsed: nextUsed,
       aiQuestionsLimit: FREE_AI_LIMIT,
       aiQuestionsRemaining: pro ? null : Math.max(0, FREE_AI_LIMIT - nextUsed),
@@ -189,6 +215,7 @@ router.post('/ai/ask', async (req, res) => {
   return res.json({
     answer: generateAiReply(body.question, body.lang),
     isPro: false,
+    isPlus: false,
     aiQuestionsUsed: 1,
     aiQuestionsLimit: FREE_AI_LIMIT,
     aiQuestionsRemaining: FREE_AI_LIMIT - 1,
@@ -197,9 +224,13 @@ router.post('/ai/ask', async (req, res) => {
 
 // GET /formulas
 router.get('/formulas', (req, res) => {
-  const pro = isProUser(req.user);
-  res.json({ isPro: pro, monthlyPriceEur: MONTHLY_PRICE_EUR });
+  const plan = resolvePlan(req.user);
+  res.json({
+    plan,
+    isPro: plan === 'pro' || plan === 'plus',
+    isPlus: plan === 'plus',
+    monthlyPriceEur: PLAN_PRICES_EUR[plan] ?? 0,
+  });
 });
 
 module.exports = router;
-

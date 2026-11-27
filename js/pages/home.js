@@ -11,15 +11,33 @@ const state = {
   exercises: [],
   currentExerciseIndex: 0,
   activeTopicId: null,
-  billing: { isPro: false, aiQuestionsUsed: 0, aiQuestionsLimit: 15, aiQuestionsRemaining: 15 },
+  activeAssignmentId: null,
+  billing: { isPro: false, isPlus: false, plan: 'free', aiQuestionsUsed: 0, aiQuestionsLimit: 15, aiQuestionsRemaining: 15 },
 };
 
 async function initHome() {
   state.topics = await api.getTopics().catch(() => []);
+  const qs = new URLSearchParams(location.search);
+  const reqTopic = qs.get('topic');
+  const reqExercise = qs.get('exercise');
+  state.activeAssignmentId = qs.get('assignment') ? Number(qs.get('assignment')) : null;
+
+  if (reqTopic) {
+    const matched = state.topics.find((tItem) => tItem.id === reqTopic);
+    if (matched) {
+      $('subject-select').value = matched.subject;
+    }
+  }
+
   populateTopicSelect();
+  if (reqTopic && state.topics.some((tItem) => tItem.id === reqTopic)) {
+    $('topic-select').value = reqTopic;
+    state.activeTopicId = reqTopic;
+  }
+
   populateGradeFilter();
   renderCurriculumTable();
-  await loadTopicExercises($('topic-select').value);
+  await loadTopicExercises($('topic-select').value, reqExercise);
   await refreshBillingStatus();
   appendAiMessage('bot', t('ai.welcome'));
 }
@@ -67,10 +85,14 @@ function populateGradeFilter() {
   }
 }
 
-async function loadTopicExercises(topicId) {
+async function loadTopicExercises(topicId, targetExerciseId = null) {
   state.activeTopicId = topicId || $('topic-select').value;
   state.exercises = await api.getExercises(state.activeTopicId).catch(() => []);
   state.currentExerciseIndex = 0;
+  if (targetExerciseId) {
+    const idx = state.exercises.findIndex((e) => String(e.id) === String(targetExerciseId));
+    if (idx >= 0) state.currentExerciseIndex = idx;
+  }
   renderCurrentProblem();
 }
 
@@ -101,6 +123,16 @@ function renderCurrentProblem() {
     </div>`;
 
   $('hint-text').textContent = localizedEx.hint || '';
+  const formulaWrap = $('hint-formula-wrap');
+  const formulaLink = $('hint-formula-link');
+  if (formulaWrap && formulaLink) {
+    if (ex.formulaRef) {
+      formulaLink.href = `formulas.html?formula=${encodeURIComponent(ex.formulaRef)}`;
+      formulaWrap.hidden = false;
+    } else {
+      formulaWrap.hidden = true;
+    }
+  }
   $('solution-text').innerHTML = (localizedEx.explanation || '')
     .split('\n')
     .filter(Boolean)
@@ -264,7 +296,13 @@ $('solve-form').addEventListener('submit', async (event) => {
   try {
     const res = await api.solveExercise({ exerciseId: ex.id, submittedAnswer: answer });
     if (res.isCorrect) {
-      showAlert(alertEl, 'success', t('practice.correct'));
+      let msg = t('practice.correct');
+      if (state.activeAssignmentId) {
+        await api.completeAssignment(state.activeAssignmentId).catch(() => null);
+        msg += ' ' + t('practice.assignmentCompleted');
+        state.activeAssignmentId = null;
+      }
+      showAlert(alertEl, 'success', msg);
       $('solution-box').hidden = false;
     } else {
       showAlert(alertEl, 'danger', t('practice.incorrect'));

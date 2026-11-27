@@ -155,5 +155,33 @@ test('billing & AI quota: 15 free AI questions then 402 until €5/mo checkout',
   const afterPro = await c.call('POST', '/ai/ask', { body: { question: 'Question 16 unlocked', lang: 'lv' } });
   assert.equal(afterPro.status, 200);
   assert.equal(afterPro.body.isPro, true);
+
+  const plusCheckout = await c.call('POST', '/billing/checkout', {
+    body: { plan: 'plus', cardHolder: 'Test User', cardNumber: '4242 4242 4242 4242', expiry: '12/28', cvv: '424' },
+  });
+  assert.equal(plusCheckout.status, 200);
+  assert.equal(plusCheckout.body.subscription.isPlus, true);
+  assert.equal(plusCheckout.body.payment.amountEur, 12);
+});
+
+test('assignments & admin role separation', async () => {
+  const t = await teacher();
+  const exList = await t.call('GET', '/exercises');
+  assert.equal(exList.status, 200);
+  const firstEx = exList.body[0];
+
+  const created = await t.call('POST', '/assignments', {
+    body: { exerciseId: firstEx.id, topicId: firstEx.topicId, classGroup: '9.A klase' },
+  });
+  assert.equal(created.status, 201);
+
+  const teacherUsers = await t.call('GET', '/admin/users');
+  assert.equal(teacherUsers.status, 403);
+
+  const a = new Client();
+  await a.signIn('admin@tutor.local', DEMO_PASSWORD);
+  const adminUsers = await a.call('GET', '/admin/users');
+  assert.equal(adminUsers.status, 200);
+  assert.ok(adminUsers.body.length >= 3);
 });
 

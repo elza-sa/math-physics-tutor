@@ -407,6 +407,22 @@ const EXERCISES = {
     en: { prompt: 'A radioactive isotope has a half-life of 4 days. What % of initial nuclei remain after 8 days?', hint: '8 days equals 2 half-lives: (1/2)².', explanation: 'After 1 half-life 50% remains; after 2 half-lives, 25% remains.' },
     cs: { prompt: 'Poločas rozpadu radioaktivního izotopu je 4 dny. Kolik % původních jader zůstane po 8 dnech?', hint: '8 dní odpovídá 2 poločasům rozpadu: (1/2)².', explanation: 'Po 1 poločasu zůstane 50 %, po 2 poločasech 25 %.' },
   },
+  '[CE 9. kl.] Taisnstūra laukums ir 48 cm², bet viena mala ir par 2 cm garāka nekā otra. Cik cm gara ir īsākā mala?': {
+    en: { prompt: '[Exam Grade 9] A rectangle has area 48 cm², and one side is 2 cm longer than the other. How long is the shorter side (in cm)?', hint: 'Let the shorter side be x and form x(x + 2) = 48. Check the Quadratic Formula in the Formula Sheet.', explanation: '1) x² + 2x − 48 = 0.\n2) D = 4 + 192 = 196, √D = 14.\n3) x₁ = (−2 + 14)/2 = 6 cm (valid positive root).' },
+    cs: { prompt: '[Zkouška 9. tř.] Obsah obdélníku je 48 cm² a jedna strana je o 2 cm delší než druhá. Jak dlouhá je kratší strana (v cm)?', hint: 'Označ kratší stranu x a sestav x(x + 2) = 48. Podívej se do Přehledu vzorců na kvadratickou rovnici.', explanation: '1) x² + 2x − 48 = 0.\n2) D = 196, √D = 14.\n3) x₁ = 6 cm.' },
+  },
+  '[CE Vidusskola I] Aprēķini taisnleņķa trijstūra hipotenūzas garumu (cm), ja šaurais leņķis ir 30° un tā pretkatete ir 7 cm.': {
+    en: { prompt: '[Exam High School I] Find the hypotenuse (in cm) of a right triangle if an acute angle is 30° and its opposite leg is 7 cm.', hint: 'Check Right-Triangle Trigonometry in the Formula Sheet (sin α = opposite / hypotenuse).', explanation: '1) sin 30° = 7 / c.\n2) 0.5 = 7 / c ⇒ c = 14 cm.' },
+    cs: { prompt: '[Zkouška SŠ I] Vypočítej délku přepony pravoúhlého trojúhelníku (v cm), je-li ostrý úhel 30° a protilehlá odvěsna 7 cm.', hint: 'Podívej se do Přehledu vzorců na trigonometrii v pravoúhlém trojúhelníku.', explanation: '1) sin 30° = 7 / c.\n2) 0,5 = 7 / c ⇒ c = 14 cm.' },
+  },
+  '[CE Fizika I] Bumba brīvi krīt no miera stāvokļa 2 sekundes (g = 9,8 m/s²). Cik metrus tā nolido?': {
+    en: { prompt: '[Exam Physics I] A ball falls freely from rest for 2 seconds (g = 9.8 m/s²). How many meters does it fall?', hint: 'Check Uniform Acceleration in the Formula Sheet: s = v₀·t + (a·t²)/2 with v₀ = 0 and a = g.', explanation: '1) v₀ = 0, a = 9.8 m/s², t = 2 s.\n2) s = 0.5 · 9.8 · 2² = 19.6 m.' },
+    cs: { prompt: '[Zkouška Fyzika I] Míč padá volným pádem z klidu 2 sekundy (g = 9,8 m/s²). Kolik metrů urazí?', hint: 'Podívej se do Přehledu vzorců na rovnoměrně zrychlený pohyb: s = v₀·t + (a·t²)/2.', explanation: '1) v₀ = 0, a = 9,8 m/s², t = 2 s.\n2) s = 0,5 · 9,8 · 4 = 19,6 m.' },
+  },
+  '[CE Fizika II] Ideālai gāzei pievada 800 J siltuma, un gāze izplešoties paveic 300 J darbu. Par cik J pieaug gāzes iekšējā enerģija?': {
+    en: { prompt: '[Exam Physics II] An ideal gas absorbs 800 J of heat and does 300 J of work while expanding. By how many J does its internal energy increase?', hint: 'Check the First Law of Thermodynamics in the Formula Sheet: Q = ΔU + A.', explanation: '1) Q = ΔU + A ⇒ ΔU = Q − A.\n2) ΔU = 800 − 300 = 500 J.' },
+    cs: { prompt: '[Zkouška Fyzika II] Ideální plyn přijme 800 J tepla a při rozpínání vykoná práci 300 J. O kolik J vzroste jeho vnitřní energie?', hint: 'Podívej se do Přehledu vzorců na 1. termodynamický zákon: Q = ΔU + A.', explanation: '1) Q = ΔU + A ⇒ ΔU = Q − A.\n2) ΔU = 800 − 300 = 500 J.' },
+  },
 };
 
 export function locGrade(gradeLevel, lang = getLang()) {

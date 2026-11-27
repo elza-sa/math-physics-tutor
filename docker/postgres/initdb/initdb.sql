@@ -62,7 +62,10 @@ CREATE TABLE exercises
     difficulty       difficulty_level NOT NULL DEFAULT 'intermediate',
     correct_answer   VARCHAR(255) NOT NULL,
     hint_text        TEXT,
-    explanation_text TEXT
+    explanation_text TEXT,
+    formula_ref      VARCHAR(100),
+    category         VARCHAR(50) NOT NULL DEFAULT 'practice',
+    exam_level       VARCHAR(100)
 );
 
 -- Student Progress table
@@ -103,6 +106,21 @@ CREATE TABLE payments
     valid_until  TIMESTAMPTZ NOT NULL
 );
 
+-- Teacher assignments table
+CREATE TABLE assignments
+(
+    assignment_id SERIAL PRIMARY KEY,
+    exercise_id   INTEGER NOT NULL REFERENCES exercises (exercise_id) ON DELETE CASCADE,
+    topic_id      VARCHAR(100) NOT NULL REFERENCES topics (topic_id) ON DELETE CASCADE,
+    student_id    INTEGER REFERENCES users (user_id) ON DELETE CASCADE,
+    class_group   VARCHAR(100) NOT NULL DEFAULT '9.A klase',
+    due_date      DATE,
+    status        VARCHAR(30) NOT NULL DEFAULT 'assigned',
+    assigned_by   INTEGER REFERENCES users (user_id) ON DELETE SET NULL,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at  TIMESTAMPTZ
+);
+
 -- Indexes
 CREATE INDEX idx_topics_subject_id ON topics (subject_id);
 CREATE INDEX idx_exercises_topic_id ON exercises (topic_id);
@@ -110,6 +128,7 @@ CREATE INDEX idx_progress_user_id ON progress (user_id);
 CREATE INDEX idx_progress_topic_id ON progress (topic_id);
 CREATE INDEX idx_recommendations_user_id ON recommendations (user_id);
 CREATE INDEX idx_payments_user_id ON payments (user_id);
+CREATE INDEX idx_assignments_student_id ON assignments (student_id);
 
 -- Application role with restricted DML privileges
 CREATE ROLE tutor_user_app LOGIN PASSWORD 'tutor_user_pwd';

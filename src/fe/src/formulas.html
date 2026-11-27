@@ -30,14 +30,29 @@
                     Free accounts can preview sample formulas. Upgrade to Pro (€5.00 / month) to unlock every Mathematics and Physics formula, variable breakdown, and worked example.
                 </p>
             </div>
-            <button type="button" id="formulas-unlock-btn" class="btn btn--lg">
-                <span data-icon="card"></span><span data-i18n="formulas.unlockBtn">Unlock All Formulas — €5.00 / month</span>
-            </button>
+            <div class="cluster">
+                <button type="button" id="formulas-unlock-btn" class="btn btn--lg" data-open-checkout="pro">
+                    <span data-icon="card"></span><span data-i18n="formulas.unlockBtn">Unlock All Formulas — €5.00 / month</span>
+                </button>
+                <button type="button" class="btn btn--secondary" data-open-checkout="plus">
+                    <span data-i18n="billing.upgradePlusBtn">Upgrade to Plus — €12.00 / month</span>
+                </button>
+            </div>
         </div>
     </section>
 
-    <!-- Filters -->
-    <section class="card stack">
+    <!-- Interactive Click-to-Explain Formula Sheet -->
+    <section class="card stack" id="interactive-sheet">
+        <div class="cluster" style="justify-content: space-between; align-items: center;">
+            <div class="stack-sm">
+                <h2 style="margin: 0;" data-i18n="formulas.sheetTitle">Interactive Formula Sheet (Click-to-Explain)</h2>
+                <p class="text-sm text-muted" style="margin: 0;" data-i18n="formulas.sheetSubtitle">
+                    Clean overview without visual overload. Click any formula block to inspect its full breakdown.
+                </p>
+            </div>
+            <span class="badge" data-i18n="formulas.clickHint">Click a formula to inspect explanation</span>
+        </div>
+
         <div class="field-row">
             <div class="field">
                 <label class="field__label" for="formula-subject" data-i18n="curriculum.filterSubject">Subject</label>
@@ -61,9 +76,11 @@
             <label class="field__label" for="formula-search"><span data-icon="search"></span></label>
             <input id="formula-search" class="input" type="search" data-i18n-placeholder="formulas.searchPlaceholder" placeholder="Search formula, symbol, or topic...">
         </div>
+
+        <div id="formula-sheet-tiles" class="formula-sheet"></div>
     </section>
 
-    <!-- Formulas Grid -->
+    <!-- Detailed Formula Cards (also clickable to open modal) -->
     <section id="formulas-grid" class="formula-grid"></section>
 
     <!-- Official VIAA PDF References -->
@@ -83,10 +100,14 @@
     </section>
 </main>
 
+<!-- Click-to-Explain Formula Modal -->
+<app-modal id="formula-explain-modal">
+    <div id="formula-explain-body" class="stack"></div>
+</app-modal>
+
 <payment-modal id="payment-modal"></payment-modal>
 <app-footer></app-footer>
 
 <script type="module" src="js/pages/formulas.js"></script>
 </body>
 </html>
-

@@ -48,6 +48,7 @@ app.use(require('./routes/exercises'));
 app.use(require('./routes/progress'));
 app.use(require('./routes/simulation'));
 app.use(require('./routes/billing'));
+app.use(require('./routes/assignments'));
 app.use(require('./routes/admin'));
 
 app.use((req, res, next) => next(notFound()));

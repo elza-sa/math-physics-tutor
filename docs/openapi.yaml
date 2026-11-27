@@ -492,7 +492,7 @@ paths:
   /billing/checkout:
     post:
       tags: [Billing]
-      summary: Simulated €5.00/month Pro card checkout
+      summary: Simulated €5.00/month Pro or €12.00/month Plus card checkout
       operationId: subscribePro
       security: []
       requestBody:
@@ -503,6 +503,10 @@ paths:
               type: object
               required: [cardHolder, cardNumber, expiry, cvv]
               properties:
+                plan:
+                  type: string
+                  enum: [pro, plus]
+                  default: pro
                 cardHolder:
                   type: string
                 cardNumber:
@@ -513,9 +517,74 @@ paths:
                   type: string
       responses:
         '200':
-          description: Simulated payment approved and Pro plan activated for 30 days.
+          description: Simulated payment approved and plan activated for 30 days.
         '400':
           description: Invalid payment card details (`invalid_payment`).
+
+  /assignments:
+    get:
+      tags: [Exercises]
+      summary: List assignments for current student or all assignments for instructor
+      operationId: getAssignments
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: List of assignments.
+    post:
+      tags: [Exercises]
+      summary: Assign an exercise to a student or class group
+      operationId: createAssignment
+      security:
+        - cookieAuth: []
+      responses:
+        '201':
+          description: Assignment created.
+
+  /assignments/{id}/complete:
+    post:
+      tags: [Exercises]
+      summary: Mark an assignment as completed
+      operationId: completeAssignment
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Assignment marked completed.
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: List all users with roles and subscription plans (Admin only)
+      operationId: getUsers
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: List of users.
+
+  /admin/users/{id}:
+    put:
+      tags: [Admin]
+      summary: Update user role or subscription plan (Admin only)
+      operationId: updateUser
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Updated user profile.
 
   /billing/cancel:
     post:

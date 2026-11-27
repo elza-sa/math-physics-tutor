@@ -4,36 +4,66 @@ import { api } from '../api.js';
 import { showAlert, hideAlert, errorMessage } from '../utils.js';
 
 class PaymentModal extends HTMLElement {
+  constructor() {
+    super();
+    this.selectedPlan = 'pro';
+    this.isAuthenticated = false;
+  }
+
   connectedCallback() {
     this.render();
     document.addEventListener('langchange', () => {
       const wasOpen = !this.querySelector('.modal-backdrop')?.hidden;
       this.render();
-      if (wasOpen) this.open();
+      if (wasOpen) this.open(this.selectedPlan);
     });
   }
 
   render() {
+    const isPlus = this.selectedPlan === 'plus';
+    const priceBtnKey = isPlus ? 'payment.payPlusBtn' : 'payment.payBtn';
+
     this.innerHTML = `
       <div class="modal-backdrop" hidden>
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
           <div class="modal__header">
-            <h2 class="modal__title" id="payment-modal-title" data-i18n="payment.modalTitle">Pro Monthly Subscription Checkout</h2>
+            <h2 class="modal__title" id="payment-modal-title" data-i18n="payment.modalTitle">Subscription Checkout</h2>
             <button type="button" class="btn btn--ghost btn--icon" data-action="close" data-i18n-aria-label="common.close">
               <span data-icon="x"></span>
             </button>
           </div>
           <div class="modal__body stack">
-            <div class="payment-summary stack-sm">
-              <div class="cluster" style="justify-content: space-between; align-items: center;">
-                <strong data-i18n="payment.planName">Math-Physics Tutor Pro (Monthly)</strong>
-                <span class="badge badge--success" data-i18n="payment.price">€5.00 / month</span>
+            <div class="stack-sm">
+              <strong class="text-sm" data-i18n="payment.selectPlan">Choose Subscription Plan</strong>
+              <div class="plan-grid">
+                <div class="plan-option plan-option--static">
+                  <strong data-i18n="payment.planFreeName">Free</strong>
+                  <span class="badge">€0 / mo</span>
+                  <small class="text-muted" data-i18n="payment.planFreeDesc">15 AI questions + Formula sheet preview</small>
+                </div>
+                <button type="button" class="plan-option" data-select-plan="pro" aria-pressed="${!isPlus}">
+                  <strong data-i18n="payment.planProName">Pro (€5.00 / month)</strong>
+                  <span class="badge badge--success">€5.00 / mo</span>
+                  <small class="text-muted" data-i18n="payment.planProDesc">Unlimited AI + Full formula explanations & examples</small>
+                </button>
+                <button type="button" class="plan-option" data-select-plan="plus" aria-pressed="${isPlus}">
+                  <strong data-i18n="payment.planPlusName">Plus Exam Plan (€12.00 / month)</strong>
+                  <span class="badge badge--warning">€12.00 / mo</span>
+                  <small class="text-muted" data-i18n="payment.planPlusDesc">Everything in Pro + Exam prep suite & priority analytics</small>
+                </button>
               </div>
-              <ul class="payment-benefits">
-                <li data-i18n="payment.benefit1">Unlimited AI Tutor questions (removes 15-question free limit)</li>
-                <li data-i18n="payment.benefit2">Full Mathematics & Physics Formula Sheet with explanations</li>
-                <li data-i18n="payment.benefit3">Instant simulated activation for 30 days</li>
-              </ul>
+            </div>
+
+            <div id="payment-auth-prompt" class="alert alert--warning stack-sm" hidden>
+              <strong data-i18n="payment.authRequiredTitle">Account Sign-In Recommended</strong>
+              <p style="margin: 0;" data-i18n="payment.authRequiredText">
+                To link a paid plan to your profile and keep payment history, sign in or use a quick demo account.
+              </p>
+              <div>
+                <a href="sign_in.html" class="btn btn--sm btn--secondary">
+                  <span data-icon="log-in"></span><span data-i18n="payment.goSignIn">Sign In / Demo Account</span>
+                </a>
+              </div>
             </div>
 
             <form id="payment-checkout-form" class="stack" novalidate>
@@ -65,7 +95,7 @@ class PaymentModal extends HTMLElement {
               <div id="payment-success" role="status" hidden></div>
 
               <button type="submit" id="payment-submit-btn" class="btn btn--lg">
-                <span data-icon="card"></span><span data-i18n="payment.payBtn">Pay €5.00 / month</span>
+                <span data-icon="card"></span><span id="payment-submit-label" data-i18n="${priceBtnKey}">${t(priceBtnKey)}</span>
               </button>
             </form>
           </div>
@@ -75,6 +105,19 @@ class PaymentModal extends HTMLElement {
     renderIcons(this);
     applyTranslations(this);
     this.bind();
+  }
+
+  updatePlanUI() {
+    const isPlus = this.selectedPlan === 'plus';
+    this.querySelectorAll('[data-select-plan]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.selectPlan === this.selectedPlan));
+    });
+    const labelEl = this.querySelector('#payment-submit-label');
+    if (labelEl) {
+      const key = isPlus ? 'payment.payPlusBtn' : 'payment.payBtn';
+      labelEl.dataset.i18n = key;
+      labelEl.textContent = t(key);
+    }
   }
 
   bind() {
@@ -92,6 +135,13 @@ class PaymentModal extends HTMLElement {
     });
     this.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !backdrop.hidden) this.close();
+    });
+
+    this.querySelectorAll('[data-select-plan]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.selectedPlan = btn.dataset.selectPlan;
+        this.updatePlanUI();
+      });
     });
 
     cardInput.addEventListener('input', () => {
@@ -137,8 +187,14 @@ class PaymentModal extends HTMLElement {
 
       submitBtn.disabled = true;
       try {
-        const res = await api.subscribePro({ cardHolder, cardNumber, expiry, cvv });
-        showAlert(successEl, 'success', t('payment.successMsg'));
+        const res = await api.subscribePro({
+          plan: this.selectedPlan,
+          cardHolder,
+          cardNumber,
+          expiry,
+          cvv,
+        });
+        showAlert(successEl, 'success', t(this.selectedPlan === 'plus' ? 'payment.successPlusMsg' : 'payment.successMsg'));
         document.dispatchEvent(new CustomEvent('subscriptionchange', { detail: res.subscription }));
         setTimeout(() => {
           this.close();
@@ -152,10 +208,20 @@ class PaymentModal extends HTMLElement {
     });
   }
 
-  open() {
+  async open(defaultPlan = 'pro') {
+    if (defaultPlan === 'pro' || defaultPlan === 'plus') {
+      this.selectedPlan = defaultPlan;
+      this.updatePlanUI();
+    }
     const backdrop = this.querySelector('.modal-backdrop');
     if (!backdrop) return;
     backdrop.hidden = false;
+
+    const user = await api.me().catch(() => null);
+    this.isAuthenticated = Boolean(user);
+    const authPrompt = this.querySelector('#payment-auth-prompt');
+    if (authPrompt) authPrompt.hidden = this.isAuthenticated;
+
     this.querySelector('#pay-holder')?.focus();
   }
 
@@ -166,4 +232,3 @@ class PaymentModal extends HTMLElement {
 }
 
 customElements.define('payment-modal', PaymentModal);
-

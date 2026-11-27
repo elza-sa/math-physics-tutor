@@ -11,11 +11,15 @@
 <app-header></app-header>
 
 <main class="main container page">
-    <h1 data-i18n="dashboard.title">Instructor & Admin Dashboard</h1>
+    <header class="stack-sm">
+        <h1 data-i18n="dashboard.title" style="margin: 0;">Instructor & Admin Dashboard</h1>
+        <p id="dashboard-role-subtitle" class="text-muted" style="margin: 0;"></p>
+    </header>
 
-    <section id="ai-controls" class="card stack">
+    <!-- ADMIN ONLY: AI Recommendation Engine Status -->
+    <section id="ai-controls" class="card stack" hidden>
         <h2 data-i18n="dashboard.aiSection">AI Recommendation Engine Status</h2>
-        <p class="text-sm text-muted">
+        <p class="text-sm text-muted" data-i18n="dashboard.aiDesc">
             The AI engine continuously recalculates student topic difficulty profiles and personalized practice recommendations.
         </p>
         <div class="cluster">
@@ -26,7 +30,31 @@
         <div id="ai-status-msg" role="status" hidden></div>
     </section>
 
-    <section id="topics">
+    <!-- ADMIN ONLY: User & Role / Plan Management -->
+    <section id="users-management" class="stack-sm" hidden>
+        <div class="page-section__header">
+            <h2 data-i18n="dashboard.usersTitle">User Management (Admin)</h2>
+        </div>
+        <div id="user-mgmt-msg" role="status" hidden></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th data-i18n="auth.username">Username</th>
+                    <th data-i18n="auth.email">Email</th>
+                    <th data-i18n="dashboard.userRole">Role</th>
+                    <th data-i18n="dashboard.userPlan">Plan</th>
+                    <th data-i18n="dashboard.userAiCount">AI Questions</th>
+                    <th data-i18n="table.actions">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="users-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- TEACHER ONLY: Topic & Curriculum Management -->
+    <section id="topics" hidden>
         <div class="page-section__header">
             <h2 data-i18n="dashboard.topicsTitle">Topic & Curriculum Management</h2>
             <button type="button" id="add-topic-btn" class="btn">
@@ -49,12 +77,17 @@
         </div>
     </section>
 
-    <section id="exercises">
+    <!-- TEACHER ONLY: Exercise Bank (with Topic Filter) -->
+    <section id="exercises" hidden>
         <div class="page-section__header">
             <h2 data-i18n="dashboard.exercisesTitle">Exercise & Question Bank</h2>
-            <button type="button" id="add-exercise-btn" class="btn">
-                <span data-icon="plus"></span><span data-i18n="dashboard.addExercise">Add New Exercise</span>
-            </button>
+            <div class="cluster">
+                <select id="exercises-topic-filter" class="select" style="width: auto; min-width: 14rem;"></select>
+                <button type="button" id="clear-topic-filter-btn" class="btn btn--secondary btn--sm" data-i18n="dashboard.clearTopicFilter" hidden>Show All Exercises</button>
+                <button type="button" id="add-exercise-btn" class="btn">
+                    <span data-icon="plus"></span><span data-i18n="dashboard.addExercise">Add New Exercise</span>
+                </button>
+            </div>
         </div>
         <div class="table-wrap">
             <table class="table">
@@ -72,7 +105,30 @@
         </div>
     </section>
 
-    <section id="students">
+    <!-- TEACHER ONLY: Assigned Tasks -->
+    <section id="assignments" hidden>
+        <div class="page-section__header">
+            <h2 data-i18n="dashboard.assignmentsTitle">Assigned Tasks for Students / Class</h2>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th data-i18n="table.topic">Topic</th>
+                    <th data-i18n="table.problem">Problem</th>
+                    <th data-i18n="form.assign.student">Student / Class</th>
+                    <th data-i18n="account.colDue">Due Date</th>
+                    <th data-i18n="table.status">Status</th>
+                    <th data-i18n="table.actions">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="assignments-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- TEACHER ONLY: Student Performance & Analytics -->
+    <section id="students" hidden>
         <div class="page-section__header">
             <h2 data-i18n="dashboard.studentsTitle">Student Performance & Analytics</h2>
         </div>
@@ -137,17 +193,30 @@
             <label class="field__label" for="exercise-prompt" data-i18n="form.exercise.prompt">Question Statement</label>
             <textarea id="exercise-prompt" class="textarea" required placeholder="e.g. Solve for x: 3x - 4 = 11"></textarea>
         </div>
-        <div class="field">
-            <label class="field__label" for="exercise-difficulty" data-i18n="form.exercise.difficulty">Difficulty Level</label>
-            <select id="exercise-difficulty" class="select" required>
-                <option value="beginner" data-i18n="diff.beginner">Beginner</option>
-                <option value="intermediate" data-i18n="diff.intermediate">Intermediate</option>
-                <option value="advanced" data-i18n="diff.advanced">Advanced</option>
-            </select>
+        <div class="field-row">
+            <div class="field">
+                <label class="field__label" for="exercise-difficulty" data-i18n="form.exercise.difficulty">Difficulty Level</label>
+                <select id="exercise-difficulty" class="select" required>
+                    <option value="beginner" data-i18n="diff.beginner">Beginner</option>
+                    <option value="intermediate" data-i18n="diff.intermediate">Intermediate</option>
+                    <option value="advanced" data-i18n="diff.advanced">Advanced</option>
+                </select>
+            </div>
+            <div class="field">
+                <label class="field__label" for="exercise-category" data-i18n="form.exercise.category">Category</label>
+                <select id="exercise-category" class="select">
+                    <option value="practice" data-i18n="form.exercise.catPractice">Practice Exercise</option>
+                    <option value="exam" data-i18n="form.exercise.catExam">Exam Problem</option>
+                </select>
+            </div>
         </div>
         <div class="field">
             <label class="field__label" for="exercise-answer" data-i18n="form.exercise.answer">Expected Correct Answer</label>
             <input id="exercise-answer" class="input" required placeholder="5">
+        </div>
+        <div class="field">
+            <label class="field__label" for="exercise-formula-ref" data-i18n="form.exercise.formulaRef">Linked Formula</label>
+            <select id="exercise-formula-ref" class="select"></select>
         </div>
         <div class="field">
             <label class="field__label" for="exercise-hint" data-i18n="form.exercise.hint">Pedagogical Hint</label>
@@ -162,7 +231,31 @@
     </form>
 </app-modal>
 
+<!-- Assign Modal -->
+<app-modal id="assign-modal" heading-key="dashboard.assignModalTitle">
+    <form id="assign-form" class="stack" novalidate>
+        <input type="hidden" id="assign-exercise-id">
+        <input type="hidden" id="assign-topic-id">
+        <div class="field">
+            <strong id="assign-exercise-preview" class="text-sm"></strong>
+        </div>
+        <div class="field">
+            <label class="field__label" for="assign-student" data-i18n="form.assign.student">Student (or Whole Class)</label>
+            <select id="assign-student" class="select"></select>
+        </div>
+        <div class="field">
+            <label class="field__label" for="assign-class-group" data-i18n="form.assign.classGroup">Class / Group</label>
+            <input id="assign-class-group" class="input" value="9.A klase" required>
+        </div>
+        <div class="field">
+            <label class="field__label" for="assign-due-date" data-i18n="form.assign.dueDate">Due Date</label>
+            <input id="assign-due-date" class="input" type="date">
+        </div>
+        <div id="assign-error" role="alert" hidden></div>
+        <button type="submit" class="btn" data-i18n="dashboard.assignBtn">Assign</button>
+    </form>
+</app-modal>
+
 <script type="module" src="js/pages/dashboard.js"></script>
 </body>
 </html>
-

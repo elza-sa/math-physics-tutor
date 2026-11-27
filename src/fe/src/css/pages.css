@@ -371,5 +371,83 @@ app-header, app-footer { display: contents; }
   padding-left: var(--space-5);
   font-size: var(--font-size-sm);
 }
+.plan-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+.plan-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  text-align: left;
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font: inherit;
+  color: var(--color-text);
+  transition: border-color var(--duration-fast) var(--easing-standard), background var(--duration-fast) var(--easing-standard);
+}
+.plan-option[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  border-width: var(--border-width-thick);
+  background: var(--color-primary-subtle);
+}
+.plan-option--static {
+  cursor: default;
+  opacity: 0.85;
+  background: var(--color-surface-sunken);
+}
+
+/* Interactive Formula Sheet (Click-to-Explain) */
+.formula-sheet {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+.formula-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  text-align: left;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
+}
+.formula-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elevation-2);
+}
+.formula-tile--physics {
+  border-left-color: var(--color-warning);
+}
+.formula-tile__expr {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  word-break: break-word;
+}
+.formula-explain-block {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-primary);
+}
+.formula-explain-block--warn {
+  border-left-color: var(--color-warning);
+}
+.formula-explain-block--locked {
+  border-left-color: var(--color-border-strong);
+  opacity: 0.9;
+}
 
 

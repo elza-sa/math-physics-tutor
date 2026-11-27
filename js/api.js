@@ -48,10 +48,22 @@ export const api = {
   deleteTopic: (id) => request('DELETE', `/topics/${id}`),
 
   // Exercises
-  getExercises: (topicId) => request('GET', `/exercises${topicId ? `?topic=${q(topicId)}` : ''}`),
+  getExercises: (topicId, category) => {
+    const params = new URLSearchParams();
+    if (topicId) params.set('topic', topicId);
+    if (category) params.set('category', category);
+    const qs = params.toString();
+    return request('GET', `/exercises${qs ? `?${qs}` : ''}`);
+  },
   createExercise: (data) => request('POST', '/exercises', data),
   deleteExercise: (id) => request('DELETE', `/exercises/${id}`),
   solveExercise: (data) => request('POST', '/exercises/solve', data),
+
+  // Assignments
+  getAssignments: () => request('GET', '/assignments'),
+  createAssignment: (data) => request('POST', '/assignments', data),
+  completeAssignment: (id) => request('POST', `/assignments/${id}/complete`),
+  deleteAssignment: (id) => request('DELETE', `/assignments/${id}`),
 
   // Student progress & recommendations
   getMyProgress: () => request('GET', '/me/progress'),
@@ -69,6 +81,8 @@ export const api = {
 
   // Admin & Instructor management
   getStudentAnalytics: () => request('GET', '/admin/students'),
+  getUsers: () => request('GET', '/admin/users'),
+  updateUser: (id, data) => request('PUT', `/admin/users/${id}`, data),
   recalibrateAI: () => request('POST', '/admin/ai/recalibrate'),
 };
 

@@ -22,6 +22,7 @@ class AppHeader extends HTMLElement {
       link('home.html', 'home', 'nav.home'),
       link('home.html#practice', 'target', 'nav.practice'),
       link('formulas.html', 'book', 'nav.formulas'),
+      link('exams.html', 'award', 'nav.exams'),
       link('virtual_lab.html', 'atom', 'nav.lab'),
       link('home.html#curriculum', 'layout', 'nav.subjects'),
     ];

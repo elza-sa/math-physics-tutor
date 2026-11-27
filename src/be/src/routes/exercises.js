@@ -13,6 +13,9 @@ const exerciseCreateSchema = z.object({
   correctAnswer: z.string().trim().min(1),
   hintText: z.string().optional().default(''),
   explanationText: z.string().optional().default(''),
+  formulaRef: z.string().trim().max(100).optional().nullable(),
+  category: z.enum(['practice', 'exam']).optional().default('practice'),
+  examLevel: z.string().trim().max(100).optional().nullable(),
 });
 
 const solveSchema = z.object({
@@ -22,19 +25,28 @@ const solveSchema = z.object({
 
 // GET /exercises
 router.get('/exercises', async (req, res) => {
-  const { topic } = req.query;
+  const { topic, category } = req.query;
   let sql = `
     SELECT e.exercise_id AS id, e.topic_id AS "topicId", t.title AS "topicTitle", s.slug AS "subjectSlug",
            e.question_prompt AS prompt, e.difficulty, e.correct_answer AS "correctAnswer",
-           e.hint_text AS hint, e.explanation_text AS explanation
+           e.hint_text AS hint, e.explanation_text AS explanation,
+           e.formula_ref AS "formulaRef", e.category, e.exam_level AS "examLevel"
     FROM exercises e
     JOIN topics t ON e.topic_id = t.topic_id
     JOIN subjects s ON t.subject_id = s.subject_id
   `;
+  const conditions = [];
   const params = [];
   if (topic) {
-    sql += ' WHERE e.topic_id = $1';
     params.push(topic);
+    conditions.push(`e.topic_id = $${params.length}`);
+  }
+  if (category) {
+    params.push(category);
+    conditions.push(`e.category = $${params.length}`);
+  }
+  if (conditions.length > 0) {
+    sql += ' WHERE ' + conditions.join(' AND ');
   }
   sql += ' ORDER BY e.exercise_id ASC';
   const { rows } = await query(sql, params);
@@ -45,11 +57,22 @@ router.get('/exercises', async (req, res) => {
 router.post('/exercises', requireAuth, requireInstructor, async (req, res) => {
   const body = parse(exerciseCreateSchema, req.body);
   const { rows } = await query(
-    `INSERT INTO exercises (topic_id, question_prompt, difficulty, correct_answer, hint_text, explanation_text)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO exercises (topic_id, question_prompt, difficulty, correct_answer, hint_text, explanation_text, formula_ref, category, exam_level)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      RETURNING exercise_id AS id, topic_id AS "topicId", question_prompt AS prompt, difficulty,
-               correct_answer AS "correctAnswer", hint_text AS hint, explanation_text AS explanation`,
-    [body.topicId, body.questionPrompt, body.difficulty, body.correctAnswer, body.hintText, body.explanationText],
+               correct_answer AS "correctAnswer", hint_text AS hint, explanation_text AS explanation,
+               formula_ref AS "formulaRef", category, exam_level AS "examLevel"`,
+    [
+      body.topicId,
+      body.questionPrompt,
+      body.difficulty,
+      body.correctAnswer,
+      body.hintText,
+      body.explanationText,
+      body.formulaRef ?? null,
+      body.category,
+      body.examLevel ?? null,
+    ],
   );
   res.status(201).json(rows[0]);
 });
