@@ -1,138 +1,161 @@
 import '../main.js';
 import '../components/payment-modal.js';
 import { api } from '../api.js';
-import { t } from '../i18n.js';
+import { applyTranslations, getLang, t } from '../i18n.js';
+import { locExamTask, locExamTopic } from '../exam-tasks-data.js';
 import { renderIcons } from '../icons.js';
-import { locExercise } from '../curriculum-i18n.js';
-import { $, esc, showAlert } from '../utils.js';
+import { $, esc } from '../utils.js';
 
 const state = {
-  exams: [],
+  items: [],
+  years: [2021, 2022, 2023, 2024, 2025, 2026],
+  topics: { math: [], physics: [] },
+  mode: sessionStorage.getItem('examSolveMode') || 'practice',
 };
 
-async function initExams() {
-  state.exams = await api.getExercises(null, 'exam').catch(() => []);
-  populateLevels();
-  renderExams();
+const MODE_HELP = {
+  practice: 'exams.modePracticeHelp',
+  exam: 'exams.modeExamHelp',
+  review: 'exams.modeReviewHelp',
+};
+
+function currentFilters() {
+  return {
+    subject: $('exam-subject-filter')?.value,
+    grade: $('exam-grade-filter')?.value,
+    year: $('exam-year-filter')?.value,
+    examLevel: $('exam-level-filter')?.value,
+    topic: $('exam-topic-filter')?.value,
+    difficulty: $('exam-diff-filter')?.value,
+    status: $('exam-status-filter')?.value,
+    q: $('exam-search')?.value.trim(),
+    mode: state.mode,
+  };
 }
 
-function populateLevels() {
-  const select = $('exam-level-filter');
+function fillSelect(id, options, allKey, labelFn = (v) => v) {
+  const select = $(id);
   if (!select) return;
-  const levels = Array.from(new Set(state.exams.map((e) => e.examLevel).filter(Boolean)));
-  select.innerHTML = `<option value="all">${esc(t('exams.allLevels'))}</option>` +
-    levels.map((lvl) => `<option value="${esc(lvl)}">${esc(lvl)}</option>`).join('');
+  const current = select.value;
+  select.innerHTML = `<option value="all">${esc(t(allKey))}</option>` +
+    options.map((value) => `<option value="${esc(value)}">${esc(labelFn(value))}</option>`).join('');
+  if ([...select.options].some((o) => o.value === current)) select.value = current;
 }
 
-function renderExams() {
+function difficultyLabel(diff) {
+  if (diff === 'easy') return t('exams.diffEasy');
+  if (diff === 'hard') return t('exams.diffHard');
+  return t('exams.diffMedium');
+}
+
+function statusLabel(status) {
+  if (status === 'solved') return t('exams.statusSolved');
+  if (status === 'started') return t('exams.statusStarted');
+  return t('exams.statusUnsolved');
+}
+
+function renderMode() {
+  document.querySelectorAll('#exam-mode-switch [data-mode]').forEach((btn) => {
+    const active = btn.dataset.mode === state.mode;
+    btn.classList.toggle('btn--secondary', !active);
+  });
+  const help = $('exam-mode-help');
+  const helpKey = MODE_HELP[state.mode] || MODE_HELP.practice;
+  if (help) {
+    help.dataset.i18n = helpKey;
+    help.textContent = t(helpKey);
+  }
+}
+
+function renderCatalog() {
   const container = $('exams-list');
   if (!container) return;
-
-  const subj = $('exam-subject-filter').value;
-  const lvl = $('exam-level-filter').value;
-
-  const filtered = state.exams.filter((e) => {
-    if (subj !== 'all' && (e.subject || e.subjectSlug) !== subj) return false;
-    if (lvl !== 'all' && e.examLevel !== lvl) return false;
-    return true;
-  });
-
-  if (filtered.length === 0) {
-    container.innerHTML = `<p class="empty">${esc(t('common.empty'))}</p>`;
+  if (!state.items.length) {
+    container.innerHTML = `<p class="empty">${esc(t('exams.empty'))}</p>`;
     return;
   }
 
-  container.innerHTML = filtered.map((ex) => {
-    const locEx = locExercise(ex);
-    const subj = ex.subject || ex.subjectSlug || 'math';
-    const stepsHtml = (locEx.explanation || '')
-      .split('\n')
-      .filter(Boolean)
-      .map((line) => `<li>${esc(line)}</li>`)
-      .join('');
-
+  const lang = getLang();
+  container.innerHTML = state.items.map((rawItem) => {
+    const item = locExamTask(rawItem, lang);
+    const subj = item.subject === 'physics' ? t('practice.subjectPhysics') : t('practice.subjectMath');
+    const href = `exam-task.html?id=${encodeURIComponent(item.id)}&mode=${encodeURIComponent(state.mode)}`;
     return `
-    <article class="card stack" data-exam-card="${esc(ex.id)}">
-      <div class="cluster" style="justify-content: space-between;">
-        <span class="badge ${subj === 'math' ? 'badge--primary' : 'badge--warning'}">${esc(subj === 'math' ? t('practice.subjectMath') : t('practice.subjectPhysics'))}</span>
-        <span class="badge">${esc(ex.examLevel || 'Skola 2030 CE')}</span>
-      </div>
-      <p class="problem-prompt" style="margin: 0;">${esc(locEx.prompt)}</p>
-
-      <form class="cluster exam-solve-form" data-exam-id="${esc(ex.id)}" novalidate>
-        <input class="input" style="flex: 1;" required data-i18n-placeholder="practice.answerPlaceholder" placeholder="${esc(t('practice.answerPlaceholder'))}">
-        <button type="submit" class="btn">
-          <span data-icon="check"></span><span>${esc(t('practice.submit'))}</span>
-        </button>
-      </form>
-
-      <div class="exam-alert" role="alert" hidden></div>
-
-      <div class="cluster">
-        <button type="button" class="btn btn--sm btn--secondary" data-toggle-hint="${esc(ex.id)}">
-          <span data-icon="lightbulb"></span>${esc(t('practice.hintBtn'))}
-        </button>
-        ${ex.formulaRef ? `
-          <a href="formulas.html?formula=${encodeURIComponent(ex.formulaRef)}" class="btn btn--sm btn--ghost">
-            <span data-icon="book"></span>${esc(t('formulas.openFormulaBtn'))}
-          </a>
-        ` : ''}
-      </div>
-
-      <div class="alert alert--warning exam-hint" hidden>
-        ${esc(locEx.hint)}
-      </div>
-
-      <details>
-        <summary>${esc(t('exams.showSteps'))}</summary>
-        <div class="solution-steps" style="margin-top: var(--space-3);">
-          <ol>${stepsHtml}</ol>
+      <article class="card exam-card stack-sm">
+        <div class="cluster" style="justify-content: space-between;">
+          <span class="badge ${item.subject === 'math' ? 'badge--primary' : 'badge--warning'}">${esc(subj)}</span>
+          <span class="badge">${esc(item.isDemo ? 'DEMO' : (item.year || ''))}</span>
         </div>
-      </details>
-    </article>`;
+        <h2 class="h3" style="margin: 0;">${esc(item.number)} · ${esc(item.title)}</h2>
+        <p class="text-sm text-muted" style="margin: 0;">
+          ${esc(t('exams.gradeValue', { grade: item.grade }))}
+          · ${esc(item.year || '—')}
+          · ${esc(item.examLevel || '')}
+        </p>
+        <div class="cluster">
+          ${(item.topics || []).map((topic) => `<span class="badge">${esc(locExamTopic(topic, lang))}</span>`).join('')}
+          <span class="badge">${esc(difficultyLabel(item.difficulty))}</span>
+          <span class="badge">${esc(item.maxPoints)} ${esc(t('exams.points'))}</span>
+          <span class="badge ${item.solveStatus === 'solved' ? 'badge--success' : ''}">${esc(statusLabel(item.solveStatus))}</span>
+        </div>
+        <a class="btn btn--sm" href="${href}">
+          <span data-icon="target"></span>${esc(t('exams.openTask'))}
+        </a>
+      </article>`;
   }).join('');
-
   renderIcons(container);
 }
 
-$('exam-subject-filter')?.addEventListener('change', renderExams);
-$('exam-level-filter')?.addEventListener('change', renderExams);
+async function loadCatalog() {
+  const filters = currentFilters();
+  const [items, yearsPayload, topicsPayload] = await Promise.all([
+    api.getExamTasks(filters).catch(() => []),
+    api.getExamTaskYears().catch(() => ({ years: [] })),
+    api.getExamTaskTopics().catch(() => ({ math: [], physics: [] })),
+  ]);
+  state.items = Array.isArray(items) ? items : [];
+  const apiYears = yearsPayload.years || [];
+  state.years = [...new Set([2021, 2022, 2023, 2024, 2025, 2026, ...apiYears])].sort((a, b) => b - a);
+  state.topics = topicsPayload;
+
+  const lang = getLang();
+  fillSelect('exam-year-filter', state.years.map(String), 'exams.allYears');
+  const levels = [...new Set(state.items.map((i) => i.examLevel).filter(Boolean))];
+  const levelMap = new Map(state.items.map((i) => [i.examLevel, locExamTask(i, lang).examLevel]));
+  fillSelect('exam-level-filter', levels, 'exams.allLevels', (v) => levelMap.get(v) || v);
+  const subject = $('exam-subject-filter')?.value;
+  const topicPool = subject === 'physics' ? state.topics.physics : subject === 'math' ? state.topics.math : [...(state.topics.math || []), ...(state.topics.physics || [])];
+  fillSelect('exam-topic-filter', [...new Set(topicPool)], 'exams.allTopics', (v) => locExamTopic(v, lang));
+  renderCatalog();
+}
+
+function bindFilters() {
+  ['exam-subject-filter', 'exam-grade-filter', 'exam-year-filter', 'exam-level-filter', 'exam-topic-filter', 'exam-diff-filter', 'exam-status-filter']
+    .forEach((id) => $(id)?.addEventListener('change', loadCatalog));
+  $('exam-search')?.addEventListener('input', () => {
+    clearTimeout(bindFilters._t);
+    bindFilters._t = setTimeout(loadCatalog, 200);
+  });
+}
+
+$('exam-mode-switch')?.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-mode]');
+  if (!btn) return;
+  state.mode = btn.dataset.mode;
+  sessionStorage.setItem('examSolveMode', state.mode);
+  renderMode();
+  loadCatalog();
+});
+
 $('exams-plus-btn')?.addEventListener('click', () => $('payment-modal')?.open('plus'));
 
-$('exams-list')?.addEventListener('click', (e) => {
-  const hintBtn = e.target.closest('[data-toggle-hint]');
-  if (hintBtn) {
-    const card = hintBtn.closest('[data-exam-card]');
-    const hintBox = card?.querySelector('.exam-hint');
-    if (hintBox) hintBox.hidden = !hintBox.hidden;
-  }
-});
-
-$('exams-list')?.addEventListener('submit', async (e) => {
-  const form = e.target.closest('.exam-solve-form');
-  if (!form) return;
-  e.preventDefault();
-
-  const card = form.closest('[data-exam-card]');
-  const input = form.querySelector('input');
-  const alertEl = card?.querySelector('.exam-alert');
-  const answer = input.value.trim();
-  if (!answer) {
-    input.focus();
-    return;
-  }
-
-  try {
-    const res = await api.solveExercise({ exerciseId: Number(form.dataset.examId), submittedAnswer: answer });
-    showAlert(alertEl, res.isCorrect ? 'success' : 'danger', t(res.isCorrect ? 'practice.correct' : 'practice.incorrect'));
-  } catch (err) {
-    showAlert(alertEl, 'danger', err.message || t('error.generic'));
-  }
-});
-
 document.addEventListener('langchange', () => {
-  populateLevels();
-  renderExams();
+  applyTranslations();
+  renderMode();
+  loadCatalog();
 });
 
-initExams();
+applyTranslations();
+renderMode();
+bindFilters();
+loadCatalog();

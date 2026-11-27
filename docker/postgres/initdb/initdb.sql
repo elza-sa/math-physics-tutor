@@ -130,6 +130,105 @@ CREATE INDEX idx_recommendations_user_id ON recommendations (user_id);
 CREATE INDEX idx_payments_user_id ON payments (user_id);
 CREATE INDEX idx_assignments_student_id ON assignments (student_id);
 
+-- VPD / national exam task bank
+CREATE TABLE exam_tasks
+(
+    task_id          VARCHAR(120) PRIMARY KEY,
+    status           VARCHAR(30) NOT NULL DEFAULT 'draft',
+    is_demo          BOOLEAN NOT NULL DEFAULT FALSE,
+    organization     VARCHAR(50) NOT NULL DEFAULT 'VIAA',
+    source_year      INTEGER NOT NULL,
+    pdf_title        TEXT,
+    original_url     TEXT,
+    tasks_pdf_url    TEXT,
+    criteria_pdf_url TEXT,
+    pdf_page         INTEGER,
+    rights_check     TEXT NOT NULL,
+    subject          VARCHAR(20) NOT NULL,
+    grade            INTEGER NOT NULL,
+    exam_level       VARCHAR(200) NOT NULL,
+    topics           TEXT[] NOT NULL DEFAULT '{}',
+    difficulty       VARCHAR(20) NOT NULL,
+    skola2030        TEXT,
+    title            VARCHAR(255) NOT NULL,
+    task_number      VARCHAR(50) NOT NULL,
+    prompt           TEXT NOT NULL,
+    answer_type      VARCHAR(50) NOT NULL DEFAULT 'numeric',
+    max_points       INTEGER NOT NULL,
+    correct_answer   TEXT NOT NULL,
+    images           JSONB NOT NULL DEFAULT '[]',
+    formula_hints    JSONB NOT NULL DEFAULT '[]',
+    payload          JSONB NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at       TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE exam_task_criteria
+(
+    criterion_id   SERIAL PRIMARY KEY,
+    task_id        VARCHAR(120) NOT NULL REFERENCES exam_tasks (task_id) ON DELETE CASCADE,
+    criterion_key  VARCHAR(50) NOT NULL,
+    name           TEXT NOT NULL,
+    explanation    TEXT NOT NULL,
+    points         INTEGER NOT NULL,
+    step_ref       INTEGER,
+    alternatives   TEXT
+);
+
+CREATE TABLE exam_task_steps
+(
+    step_id        SERIAL PRIMARY KEY,
+    task_id        VARCHAR(120) NOT NULL REFERENCES exam_tasks (task_id) ON DELETE CASCADE,
+    step_number    INTEGER NOT NULL,
+    explanation    TEXT NOT NULL,
+    latex          TEXT,
+    calculation    TEXT,
+    result         TEXT,
+    criterion_ref  VARCHAR(50),
+    points         INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE exam_task_hints
+(
+    hint_id  SERIAL PRIMARY KEY,
+    task_id  VARCHAR(120) NOT NULL REFERENCES exam_tasks (task_id) ON DELETE CASCADE,
+    level    INTEGER NOT NULL,
+    payload  JSONB NOT NULL
+);
+
+CREATE TABLE exam_task_attempts
+(
+    attempt_id        SERIAL PRIMARY KEY,
+    task_id           VARCHAR(120) NOT NULL REFERENCES exam_tasks (task_id) ON DELETE CASCADE,
+    user_id           INTEGER REFERENCES users (user_id) ON DELETE CASCADE,
+    mode              VARCHAR(20) NOT NULL DEFAULT 'practice',
+    submitted_answer  TEXT NOT NULL,
+    is_correct        BOOLEAN NOT NULL,
+    score             INTEGER NOT NULL DEFAULT 0,
+    max_points        INTEGER NOT NULL DEFAULT 0,
+    hints_used        INTEGER NOT NULL DEFAULT 0,
+    duration_seconds  INTEGER NOT NULL DEFAULT 0,
+    submitted_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE exam_documents
+(
+    document_id      VARCHAR(120) PRIMARY KEY,
+    subject          VARCHAR(20),
+    exam_year        INTEGER,
+    grade            INTEGER,
+    exam_level       VARCHAR(200),
+    filename         TEXT,
+    tasks_pdf_url    TEXT,
+    criteria_pdf_url TEXT,
+    source_index_url TEXT,
+    import_status    VARCHAR(50) NOT NULL DEFAULT 'awaiting_manual_pdf',
+    notes            TEXT
+);
+
+CREATE INDEX idx_exam_tasks_subject_year ON exam_tasks (subject, source_year);
+CREATE INDEX idx_exam_task_attempts_user ON exam_task_attempts (user_id);
+
 -- Application role with restricted DML privileges
 CREATE ROLE tutor_user_app LOGIN PASSWORD 'tutor_user_pwd';
 

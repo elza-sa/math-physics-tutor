@@ -450,4 +450,165 @@ app-header, app-footer { display: contents; }
   opacity: 0.9;
 }
 
+/* VPD Exams Catalog */
+.exam-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.exam-page-header h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.exam-filters {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+.exam-catalog {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+}
+.exam-card {
+  border-left: 4px solid var(--color-primary);
+}
+
+/* VPD Exam Task Detail */
+.exam-detail {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 900px) {
+  .exam-detail {
+    grid-template-columns: 1fr 22rem;
+    align-items: start;
+  }
+}
+.exam-detail__main {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.exam-detail__sidebar {
+  display: grid;
+  gap: var(--space-4);
+}
+.exam-prompt {
+  padding: var(--space-4);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--color-primary);
+  white-space: pre-line;
+  line-height: var(--line-height-normal);
+}
+.exam-answer { display: grid; gap: var(--space-3); }
+.exam-answer__input { font-size: var(--font-size-lg); }
+.exam-result {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: var(--space-1);
+}
+.exam-result--correct {
+  background: var(--color-primary-subtle);
+  border: var(--border-width-thin) solid var(--color-primary);
+}
+.exam-result--incorrect {
+  background: var(--color-surface-sunken);
+  border: var(--border-width-thin) solid var(--color-danger);
+}
+.exam-mode-select {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(3, 1fr);
+}
+.exam-timer {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  padding: var(--space-2);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+}
+.exam-hints, .exam-formula-hints, .exam-solution {
+  display: grid;
+  gap: var(--space-3);
+}
+.exam-hint {
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.exam-hint__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface-sunken);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+.exam-hint__body {
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+.exam-hint__formula-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.exam-hint__formula-link:hover { text-decoration: underline; }
+.exam-formula-ref {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-primary);
+  font-size: var(--font-size-sm);
+}
+.exam-formula-ref--unresolved { border-left-color: var(--color-warning); }
+.exam-step {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-primary);
+  display: grid;
+  gap: var(--space-2);
+}
+.exam-step__number {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+}
+.exam-step__latex {
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+.exam-step__points {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: right;
+}
+.exam-source {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
 

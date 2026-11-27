@@ -180,6 +180,15 @@ async function seedDemoData() {
       );
     }
 
+    const { DEMO_EXAM_TASKS, EXAM_DOCUMENTS } = require('./exam-tasks/demoTasks');
+    const examRepo = require('./exam-tasks/examTasksRepository');
+    for (const doc of EXAM_DOCUMENTS) {
+      await examRepo.upsertDocument(doc);
+    }
+    for (const task of DEMO_EXAM_TASKS) {
+      await examRepo.upsertTask(task);
+    }
+
     console.log(`[seed] Math-Physics Tutor demo data created: Student #${studentId}, Teacher #${teacherId}, Admin #${admin.rows[0].user_id}`);
   });
 }

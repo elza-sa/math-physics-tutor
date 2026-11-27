@@ -79,6 +79,28 @@ export const api = {
   subscribePro: (data) => request('POST', '/billing/checkout', data),
   cancelPro: () => request('POST', '/billing/cancel'),
 
+  // VPD exam tasks
+  getExamTasks: (filters = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '' && value !== 'all') params.set(key, value);
+    });
+    const qs = params.toString();
+    return request('GET', `/exam-tasks${qs ? `?${qs}` : ''}`);
+  },
+  getExamTask: (id) => request('GET', `/exam-tasks/${q(id)}`),
+  getExamTaskYears: () => request('GET', '/exam-tasks/years'),
+  getExamTaskTopics: () => request('GET', '/exam-tasks/topics'),
+  getExamTaskHints: (id) => request('GET', `/exam-tasks/${q(id)}/hints`),
+  getExamTaskSolution: (id) => request('GET', `/exam-tasks/${q(id)}/solution`),
+  submitExamTaskAttempt: (id, data) => request('POST', `/exam-tasks/${q(id)}/attempts`, data),
+  getExamTaskProgress: () => request('GET', '/exam-tasks/progress'),
+  getExamDocuments: () => request('GET', '/exam-tasks/documents'),
+  createExamTask: (data) => request('POST', '/exam-tasks', data),
+  updateExamTask: (id, data) => request('PUT', `/exam-tasks/${q(id)}`, data),
+  setExamTaskStatus: (id, status) => request('PUT', `/exam-tasks/${q(id)}/status`, { status }),
+  importExamTasks: (tasks) => request('POST', '/exam-tasks/import', { tasks }),
+
   // Admin & Instructor management
   getStudentAnalytics: () => request('GET', '/admin/students'),
   getUsers: () => request('GET', '/admin/users'),

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="page.examTask">VPD uzdevums · Math-Physics Tutor</title>
+    <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/design-system.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+</head>
+<body class="layout">
+<app-header></app-header>
+
+<main class="main container page">
+    <div class="cluster" style="justify-content: space-between; align-items: center;">
+        <a href="exams.html" class="btn btn--secondary btn--sm" data-i18n="examTask.backToCatalog">← Atpakaļ uz katalogu</a>
+        <a href="formulas.html" class="btn btn--secondary btn--sm">
+            <span data-icon="book"></span><span data-i18n="nav.formulas">Formulas</span>
+        </a>
+    </div>
+
+    <div id="exam-task-alert" class="alert" hidden></div>
+
+    <div id="exam-task-layout" class="exam-detail" hidden>
+        <div class="exam-detail__main">
+            <section class="card stack" id="exam-task-card">
+                <div class="cluster" id="exam-task-badges"></div>
+                <h1 class="h2" id="exam-task-title" style="margin: 0;"></h1>
+                <p class="text-sm text-muted" id="exam-task-meta" style="margin: 0;"></p>
+                <div id="exam-demo-banner" class="alert alert--info" hidden data-i18n="examTask.demoWarning">
+                    Šis ir demonstrācijas uzdevums (DEMO), nevis oriģināls VIAA eksāmena uzdevums.
+                </div>
+                <h2 class="h4" style="margin: 0;" data-i18n="examTask.taskText">Uzdevuma teksts</h2>
+                <div id="exam-task-prompt" class="exam-prompt"></div>
+                <div id="exam-task-images" class="stack-sm" hidden></div>
+
+                <form id="exam-answer-form" class="exam-answer">
+                    <div class="field">
+                        <label class="field__label" for="exam-answer-input" data-i18n="examTask.answerLabel">Tava atbilde</label>
+                        <input id="exam-answer-input" class="input exam-answer__input" type="text" autocomplete="off"
+                               data-i18n-placeholder="examTask.answerPlaceholder" placeholder="Ievadi skaitlisko vai izteiksmes atbildi...">
+                    </div>
+                    <div class="cluster">
+                        <button type="submit" id="exam-submit-btn" class="btn" data-i18n="examTask.submitBtn">Iesniegt atbildi</button>
+                        <button type="button" id="exam-retry-btn" class="btn btn--secondary" hidden data-i18n="examTask.retryBtn">Mēģināt vēlreiz</button>
+                    </div>
+                </form>
+
+                <div id="exam-result" class="exam-result" hidden></div>
+            </section>
+
+            <section id="exam-solution-section" class="card stack" hidden>
+                <div class="cluster" style="justify-content: space-between; align-items: center;">
+                    <h2 class="h3" style="margin: 0;" data-i18n="examTask.solutionTitle">Soli pa solim risinājums</h2>
+                    <button type="button" id="exam-toggle-solution-btn" class="btn btn--secondary btn--sm" data-i18n="exams.showSteps">
+                        Rādīt soli pa solim risinājumu
+                    </button>
+                </div>
+                <div id="exam-solution-steps" class="exam-solution" hidden></div>
+            </section>
+
+            <section id="exam-criteria-section" class="card stack" hidden>
+                <h2 class="h3" style="margin: 0;" data-i18n="examTask.criteriaTitle">Vērtēšanas kritēriji</h2>
+                <div class="table-wrap">
+                    <table class="table exam-criteria">
+                        <thead>
+                        <tr>
+                            <th data-i18n="examTask.criteriaName">Kritērijs</th>
+                            <th data-i18n="examTask.criteriaExplanation">Skaidrojums</th>
+                            <th data-i18n="examTask.criteriaPoints">Punkti</th>
+                            <th data-i18n="examTask.criteriaAlternatives">Alternatīvas</th>
+                        </tr>
+                        </thead>
+                        <tbody id="exam-criteria-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <aside class="exam-detail__sidebar">
+            <section class="card stack-sm">
+                <h2 class="h4" style="margin: 0;" data-i18n="examTask.modeLabel">Režīms</h2>
+                <div class="exam-mode-select" id="exam-task-mode-switch">
+                    <button type="button" class="btn btn--sm" data-mode="practice" data-i18n="exams.modePractice">Mācību</button>
+                    <button type="button" class="btn btn--sm btn--secondary" data-mode="exam" data-i18n="exams.modeExam">Eksāmena</button>
+                    <button type="button" class="btn btn--sm btn--secondary" data-mode="review" data-i18n="exams.modeReview">Atkārtošana</button>
+                </div>
+                <div id="exam-timer-box" class="exam-timer" hidden>00:00</div>
+            </section>
+
+            <section class="card stack-sm" id="exam-hints-section">
+                <h2 class="h4" style="margin: 0;" data-i18n="examTask.hintsTitle">Pakāpeniski padomi</h2>
+                <p id="exam-hints-locked-msg" class="text-sm text-muted" hidden data-i18n="examTask.hintLocked">
+                    Padoms nav pieejams eksāmena režīmā
+                </p>
+                <div id="exam-hints-list" class="exam-hints"></div>
+            </section>
+
+            <section class="card stack-sm" id="exam-formula-hints-section">
+                <h2 class="h4" style="margin: 0;" data-i18n="examTask.formulaHintsTitle">Formulu lapas atsauces</h2>
+                <div id="exam-formula-hints-list" class="exam-formula-hints"></div>
+            </section>
+
+            <section class="card stack-sm" id="exam-source-section">
+                <h2 class="h4" style="margin: 0;" data-i18n="examTask.sourceTitle">Avota informācija</h2>
+                <div id="exam-source-body" class="exam-source"></div>
+            </section>
+        </aside>
+    </div>
+</main>
+
+<payment-modal id="payment-modal"></payment-modal>
+<app-footer></app-footer>
+
+<script type="module" src="js/pages/exam-task.js"></script>
+</body>
+</html>

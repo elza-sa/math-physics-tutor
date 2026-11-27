@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="lv">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title data-i18n="page.exams">Exam Preparation · Math-Physics Tutor</title>
+    <title data-i18n="page.exams">VPD eksāmeni · Math-Physics Tutor</title>
     <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/design-system.css">
 </head>
@@ -12,22 +12,25 @@
 
 <main class="main container page">
     <header class="stack-sm">
-        <div class="cluster" style="justify-content: space-between; align-items: center;">
-            <h1 data-i18n="exams.title" style="margin: 0;">Centralized Exam Preparation (Skola 2030)</h1>
+        <div class="exam-page-header">
+            <h1 data-i18n="exams.title" style="margin: 0;">VPD eksāmeni</h1>
             <a href="formulas.html" class="btn btn--secondary btn--sm">
                 <span data-icon="book"></span><span data-i18n="nav.formulas">Formulas</span>
             </a>
         </div>
         <p class="text-muted" data-i18n="exams.subtitle">
-            Exam-style problems with step-by-step derivations and direct links to the Formula Reference. Structured for easy expansion with new exam sets.
+            Latvijas valsts pārbaudes darbu uzdevumu banka ar padomiem, formulu lapu un vērtēšanas kritērijiem.
         </p>
     </header>
 
     <section class="card stack-sm" style="border-left: 4px solid var(--color-primary);">
-        <div class="cluster" style="justify-content: space-between; align-items: center;">
-            <p class="text-sm text-muted" style="margin: 0;" data-i18n="exams.plusNote">
-                The Plus Exam Plan (€12/month) is tailored for intensive Grade 9 and High School exam preparation.
-            </p>
+        <p class="text-sm text-muted" style="margin: 0;" data-i18n="exams.rightsNote">
+            Demonstrācijas uzdevumi ir pašu veidoti un marķēti kā DEMO. Oficiālie VIAA PDF nav iekļauti, kamēr tie nav importēti pēc tiesību pārbaudes.
+        </p>
+        <p class="text-sm" style="margin: 0;">
+            <a href="https://www.viaa.gov.lv/lv/valsts-parbaudes-darbu-uzdevumi" target="_blank" rel="noopener">VIAA — Valsts pārbaudes darbu uzdevumi</a>
+        </p>
+        <div class="cluster">
             <button type="button" id="exams-plus-btn" class="btn btn--sm btn--secondary">
                 <span data-icon="award"></span><span data-i18n="billing.upgradePlusBtn">Upgrade to Plus — €12.00 / month</span>
             </button>
@@ -35,7 +38,23 @@
     </section>
 
     <section class="card stack">
-        <div class="field-row">
+        <div class="cluster" style="justify-content: space-between;">
+            <h2 class="h3" style="margin: 0;" data-i18n="exams.modeTitle">Risināšanas režīms</h2>
+        </div>
+        <div class="cluster" id="exam-mode-switch">
+            <button type="button" class="btn" data-mode="practice" data-i18n="exams.modePractice">Mācību</button>
+            <button type="button" class="btn btn--secondary" data-mode="exam" data-i18n="exams.modeExam">Eksāmena</button>
+            <button type="button" class="btn btn--secondary" data-mode="review" data-i18n="exams.modeReview">Atkārtošana</button>
+        </div>
+        <p class="text-sm text-muted" id="exam-mode-help">Padomi, formulas un soļi ir pieejami. Var mēģināt atkārtoti.</p>
+    </section>
+
+    <section class="card stack">
+        <div class="field">
+            <label class="field__label" for="exam-search" data-i18n="exams.search">Meklēt pēc nosaukuma vai numura</label>
+            <input id="exam-search" class="input" type="search" autocomplete="off" data-i18n-placeholder="exams.searchPlaceholder" placeholder="Piem., D1, kvadrāts, ātrums...">
+        </div>
+        <div class="field-row exam-filters">
             <div class="field">
                 <label class="field__label" for="exam-subject-filter" data-i18n="curriculum.filterSubject">Subject</label>
                 <select id="exam-subject-filter" class="select">
@@ -45,13 +64,47 @@
                 </select>
             </div>
             <div class="field">
+                <label class="field__label" for="exam-grade-filter" data-i18n="exams.filterGrade">Klase</label>
+                <select id="exam-grade-filter" class="select">
+                    <option value="all" data-i18n="exams.allGrades">Visas klases</option>
+                    <option value="9" data-i18n="exams.grade9">9. klase</option>
+                    <option value="12" data-i18n="exams.grade12">12. klase</option>
+                </select>
+            </div>
+            <div class="field">
+                <label class="field__label" for="exam-year-filter" data-i18n="exams.filterYear">Gads</label>
+                <select id="exam-year-filter" class="select"></select>
+            </div>
+            <div class="field">
                 <label class="field__label" for="exam-level-filter" data-i18n="exams.filterLevel">Exam Level</label>
                 <select id="exam-level-filter" class="select"></select>
+            </div>
+            <div class="field">
+                <label class="field__label" for="exam-topic-filter" data-i18n="exams.filterTopic">Tēma</label>
+                <select id="exam-topic-filter" class="select"></select>
+            </div>
+            <div class="field">
+                <label class="field__label" for="exam-diff-filter" data-i18n="exams.filterDifficulty">Grūtība</label>
+                <select id="exam-diff-filter" class="select">
+                    <option value="all" data-i18n="exams.allDifficulties">Visas</option>
+                    <option value="easy" data-i18n="exams.diffEasy">Viegli</option>
+                    <option value="medium" data-i18n="exams.diffMedium">Vidēji</option>
+                    <option value="hard" data-i18n="exams.diffHard">Grūti</option>
+                </select>
+            </div>
+            <div class="field">
+                <label class="field__label" for="exam-status-filter" data-i18n="exams.filterStatus">Statuss</label>
+                <select id="exam-status-filter" class="select">
+                    <option value="all" data-i18n="exams.allStatuses">Visi</option>
+                    <option value="unsolved" data-i18n="exams.statusUnsolved">Nav risināts</option>
+                    <option value="started" data-i18n="exams.statusStarted">Iesākts</option>
+                    <option value="solved" data-i18n="exams.statusSolved">Atrisināts</option>
+                </select>
             </div>
         </div>
     </section>
 
-    <section id="exams-list" class="stack"></section>
+    <section id="exams-list" class="exam-catalog"></section>
 </main>
 
 <payment-modal id="payment-modal"></payment-modal>
