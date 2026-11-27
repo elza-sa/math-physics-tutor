@@ -1,48 +1,86 @@
 @startuml
 left to right direction
+skinparam shadowing false
+skinparam roundcorner 8
 skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam backgroundColor #FFFFFF
+skinparam rectangleBorderColor #2563EB
+skinparam rectangleBackgroundColor #F8FAFC
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #3B82F6
 
+actor Guest
 actor Student
 actor Teacher
 actor Administrator as Admin
-actor "AI Recommendation Engine" as AIEngine
+actor "AI Tutor Engine" as AIEngine
 
+Student --|> Guest
 Admin --|> Teacher
 
-rectangle "Math-Physics Tutor" {
-  usecase "UC1 Register Account" as UC1
-  usecase "UC2 Sign In / Sign Out" as UC2
-  usecase "UC3 Select Subject & Topic" as UC3
-  usecase "UC4 View Lesson Material" as UC4
-  usecase "UC5 Solve Exercise" as UC5
-  usecase "UC6 Request Hint" as UC6
-  usecase "UC7 View Step-by-Step Solution" as UC7
-  usecase "UC8 View Personal Progress & Stats" as UC8
-  usecase "UC9 Receive AI Recommendations" as UC9
-  usecase "UC10 Manage Topics & Lessons" as UC10
-  usecase "UC11 Manage Exercises & Questions" as UC11
-  usecase "UC12 Monitor Student Analytics" as UC12
-  usecase "UC13 Recalibrate AI Engine" as UC13
-  usecase "UC14 Change Language" as UC14
+rectangle "Math-Physics Tutor Platform" {
+  package "Authentication & Profile" {
+    usecase "UC1 Register Account" as UC1
+    usecase "UC2 Sign In / Sign Out" as UC2
+    usecase "UC3 Reset Password" as UC3
+    usecase "UC4 Switch Language (lv/en/cs)" as UC4
+    usecase "UC5 Manage Subscription (Free/Pro/Plus)" as UC5
+  }
+
+  package "Learning & Practice" {
+    usecase "UC6 Browse Skola2030 Curriculum" as UC6
+    usecase "UC7 Solve Practice Exercise" as UC7
+    usecase "UC8 View Formula Reference" as UC8
+    usecase "UC9 Ask AI Tutor (15 Free / Unlimited Pro)" as UC9
+    usecase "UC10 Run Virtual Physics Lab" as UC10
+    usecase "UC11 View Personal Progress & Assignments" as UC11
+  }
+
+  package "VPD National Exams" {
+    usecase "UC12 Browse & Filter VPD Exam Catalog" as UC12
+    usecase "UC13 Solve VPD Task (Learning/Exam/Review)" as UC13
+    usecase "UC14 Reveal 3-Level Progressive Hints" as UC14
+    usecase "UC15 Inspect Step-by-Step Solution & Criteria" as UC15
+  }
+
+  package "Teaching & Administration" {
+    usecase "UC16 Manage Topics & Exercises" as UC16
+    usecase "UC17 Assign Exercises to Students/Class" as UC17
+    usecase "UC18 Monitor Student Accuracy Analytics" as UC18
+    usecase "UC19 Manage User Roles & Plans" as UC19
+    usecase "UC20 Recalibrate AI Recommendations" as UC20
+    usecase "UC21 Import, Review & Publish VPD Tasks" as UC21
+  }
 }
+
+Guest --> UC4
+Guest --> UC6
+Guest --> UC7
+Guest --> UC8
+Guest --> UC9
+Guest --> UC10
+Guest --> UC12
+Guest --> UC13
 
 Student --> UC1
 Student --> UC2
 Student --> UC3
-Student --> UC4
 Student --> UC5
-Student --> UC8
-Student --> UC14
+Student --> UC11
 
-Teacher --> UC10
-Teacher --> UC11
-Teacher --> UC12
+Teacher --> UC2
+Teacher --> UC16
+Teacher --> UC17
+Teacher --> UC18
 
-Admin --> UC13
+Admin --> UC19
+Admin --> UC20
+Admin --> UC21
 
-UC5 ..> UC6 : <<extend>>
-UC5 ..> UC7 : <<include>>
-UC9 ..> UC5 : <<extend>>
+UC13 ..> UC14 : <<extend>>
+UC13 ..> UC15 : <<extend>>
+UC14 ..> UC8 : <<include>>
 UC9 -- AIEngine
+UC20 -- AIEngine
 @enduml
-

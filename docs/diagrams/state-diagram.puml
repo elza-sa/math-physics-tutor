@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam backgroundColor #FFFFFF
+skinparam stateBackgroundColor #EFF6FF
+skinparam stateBorderColor #3B82F6
+
+title State Diagrams: Core Platform Lifecycles
+
+state "1. User Authentication & Subscription" as AuthState {
+  [*] --> Guest
+  Guest --> Authenticated_Free : Sign up / Sign in (student)
+  Guest --> Authenticated_Plus : Sign in (teacher / admin)
+  Authenticated_Free --> Authenticated_Pro : Checkout Pro (€5/mo)
+  Authenticated_Free --> Authenticated_Plus : Checkout Plus (€12/mo)
+  Authenticated_Pro --> Authenticated_Free : Cancel / Expired
+  Authenticated_Plus --> Authenticated_Free : Cancel / Expired (student)
+  Authenticated_Free --> Guest : Sign out
+}
+
+state "2. VPD Exam Task Solve Status" as ExamSolve {
+  [*] --> unsolved
+  unsolved --> started : Submit incorrect attempt
+  unsolved --> solved : Submit correct attempt
+  started --> solved : Submit correct attempt
+}
+
+state "3. VPD Content Publication Workflow (Admin)" as ContentFlow {
+  [*] --> draft : Create manually
+  [*] --> imported : Extract PDF (extract_pdf.py)
+  imported --> needs_review : Import JSON (AI hints/solutions)
+  draft --> needs_review : Submit for review
+  needs_review --> reviewed : Admin verifies criteria & formulas
+  reviewed --> published : Admin publishes (validation passes)
+  published --> draft : Unpublish
+}
+
+state "4. Teacher Assignment Lifecycle" as AssignFlow {
+  [*] --> assigned : POST /assignments
+  assigned --> completed : Correct exercise solve\nor POST /assignments/:id/complete
+}
+@enduml

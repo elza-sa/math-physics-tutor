@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam backgroundColor #FFFFFF
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceParticipantBorderColor #3B82F6
+
+title Sequence Diagram 5: VPD Exam Task Retrieval & Attempt Submission
+
+actor Student
+participant "exams.js /\nexam-task.js" as UI
+participant "api.js" as API
+participant "mock-api.js +\nlocalStorage" as Mock
+participant "examTasksController\n& Service" as Service
+database "PostgreSQL\n(exam_tasks*)" as DB
+
+Student -> UI : Filter catalog on exams.html
+UI -> API : getExamTasks(filters)
+alt USE_MOCK = true
+  API -> Mock : Filter DEMO_EXAM_TASKS & examTaskAttempts
+  Mock --> API : CatalogItem[]
+else USE_MOCK = false
+  API -> Service : GET /api/exam-tasks
+  Service -> DB : Query exam_tasks + exam_task_attempts
+  DB --> Service : Published tasks + solveStatus
+  Service --> API : CatalogItem[]
+end
+
+Student -> UI : Open exam-task.html?id=...&mode=...
+UI -> API : getExamTask(id) + getExamTaskHints(id)
+API -> Service : GET /api/exam-tasks/:id & /hints
+Service --> UI : Task (without correctAnswer) + 3-level hints
+
+opt Learning/Review OR after Exam submit
+  UI -> API : getExamTaskSolution(id)
+  API -> Service : GET /api/exam-tasks/:id/solution
+  Service --> UI : Steps + VIAA criteria + formulaHints
+end
+
+Student -> UI : Submit answer
+UI -> API : submitExamTaskAttempt(id, { submittedAnswer, mode, hintsUsed, durationSeconds })
+API -> Service : POST /api/exam-tasks/:id/attempts
+Service -> DB : INSERT INTO exam_task_attempts
+Service --> UI : { isCorrect, score, maxPoints, attempt }
+@enduml

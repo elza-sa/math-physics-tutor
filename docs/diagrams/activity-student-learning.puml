@@ -1,0 +1,70 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam backgroundColor #FFFFFF
+skinparam activityBackgroundColor #EFF6FF
+skinparam activityBorderColor #3B82F6
+skinparam partitionBorderColor #64748B
+skinparam partitionBackgroundColor #F8FAFC
+
+title Activity Diagram: Student Registration, Problem Solving, AI Hints & Solutions
+
+partition "1. Registration & Sign In" {
+  start
+  :Open sign_up.html or sign_in.html;
+  if (Existing account?) then (yes)
+    :Enter email & password;
+    :Submit POST /auth/sign-in;
+    if (Credentials valid?) then (yes)
+      :Set HTTP-only JWT cookie / mock session;
+      :Redirect to home.html or dashboard.html;
+    else (no)
+      :Display localized error alert;
+      stop
+    endif
+  else (no)
+    :Enter username, email, password, role;
+    :Submit POST /auth/sign-up;
+    :Create user (student=free, teacher=pro);
+    :Set session and redirect;
+  endif
+  stop
+}
+
+partition "2. Solving a Practice Exercise" {
+  start
+  :Select subject & topic on home.html;
+  :Load exercises via GET /exercises;
+  :Read prompt & enter answer;
+  :Submit POST /exercises/solve;
+  :Normalize decimal comma and check (±0.05);
+  if (Correct?) then (yes)
+    :Award 10 pts & save progress;
+    if (Linked assignment?) then (yes)
+      :POST /assignments/:id/complete;
+    endif
+  else (no)
+    :Save attempt (0 pts) & show feedback;
+  endif
+  stop
+}
+
+partition "3. AI Hint & Step-by-Step Solution" {
+  start
+  :Click "Ask AI" or "Get Hint" / "Show Solution";
+  if (Requesting AI Tutor?) then (yes)
+    :POST /ai/ask with question & lang;
+    if (Plan is Pro/Plus OR used < 15?) then (yes)
+      :Increment ai_questions_used;
+      :Return Skola 2030 guidance in lv/en/cs;
+    else (no)
+      :Return 402 quota_exceeded;
+      :Open payment-modal (Free / Pro €5 / Plus €12);
+    endif
+  else (View hint / solution)
+    :Reveal exercise hint & link to formulas.html;
+    :Expand step-by-step derivation;
+  endif
+  stop
+}
+@enduml

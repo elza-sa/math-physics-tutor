@@ -1,0 +1,43 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam backgroundColor #FFFFFF
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceParticipantBorderColor #3B82F6
+
+title Sequence Diagram 2: Practice Exercise Solving
+
+actor Student
+participant "home.js" as Home
+participant "api.js" as API
+participant "mock-api.js +\nlocalStorage" as Mock
+participant "Express\n(exercises.js)" as Routes
+participant "Express\n(assignments.js)" as Assign
+database "PostgreSQL" as DB
+
+Student -> Home : Select topic & submit answer
+Home -> API : solveExercise({ exerciseId, submittedAnswer })
+
+alt USE_MOCK = true
+  API -> Mock : handle('POST', '/exercises/solve', body)
+  Mock -> Mock : Trim, comma->dot, ±0.05 tolerance\nAppend to db.progress in localStorage
+  Mock --> API : { isCorrect, score, hint, explanation }
+else USE_MOCK = false
+  API -> Routes : POST /api/exercises/solve
+  Routes -> DB : SELECT exercise FROM exercises WHERE exercise_id=$1
+  DB --> Routes : exercise row
+  Routes -> Routes : Normalize answer (±0.05 numeric check)
+  opt req.user authenticated
+    Routes -> DB : INSERT INTO progress (user_id, topic_id, exercise_id, is_correct, score)
+  end
+  Routes --> API : 200 OK { isCorrect, score, hint, explanation, correctAnswer }
+end
+
+API --> Home : Result payload
+opt isCorrect && activeAssignmentId
+  Home -> API : completeAssignment(assignmentId)
+  API -> Assign : POST /api/assignments/:id/complete
+  Assign -> DB : UPDATE assignments SET status='completed'
+end
+Home --> Student : Show feedback, steps & formula link
+@enduml

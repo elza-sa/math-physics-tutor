@@ -1,101 +1,210 @@
 @startuml
 hide circle
+skinparam shadowing false
 skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam entityBackgroundColor #F8FAFC
+skinparam entityBorderColor #3B82F6
+skinparam entityHeaderBackgroundColor #EFF6FF
 
 entity users {
-  * user_id : integer <<PK>>
+  * user_id : serial <<PK>>
   --
-  * username : string
-  * email : string
-  * password : string
-  * role : enum('student', 'teacher', 'admin')
-  * plan : string
+  * username : varchar(255) <<UK>>
+  * email : varchar(255) <<UK>>
+  * password : varchar(255)
+  * role : user_role ('student','teacher','admin')
+  * plan : varchar(50)
   * ai_questions_used : integer
-  subscription_expires_at : datetime
-  * created_at : datetime
-  updated_at : datetime
+  subscription_expires_at : timestamptz
+  * created_at : timestamptz
+  * updated_at : timestamptz
 }
 
 entity subjects {
-  * subject_id : integer <<PK>>
+  * subject_id : serial <<PK>>
   --
-  * name : string
-  * slug : string
+  * name : varchar(255)
+  * slug : varchar(100) <<UK>>
   description : text
 }
 
 entity topics {
-  * topic_id : integer <<PK>>
+  * topic_id : varchar(100) <<PK>>
   --
   * subject_id : integer <<FK>>
-  * grade_level : string
-  * title : string
-  * difficulty : enum('beginner', 'intermediate', 'advanced')
+  * grade_level : varchar(150)
+  * title : varchar(255)
+  * difficulty : difficulty_level
+  * lessons_count : integer
   summary : text
 }
 
 entity lessons {
-  * lesson_id : integer <<PK>>
+  * lesson_id : serial <<PK>>
   --
-  * topic_id : integer <<FK>>
-  * title : string
+  * topic_id : varchar(100) <<FK>>
+  * title : varchar(255)
   * content : text
-  order_index : integer
+  * order_index : integer
 }
 
 entity exercises {
-  * exercise_id : integer <<PK>>
+  * exercise_id : serial <<PK>>
   --
-  * topic_id : integer <<FK>>
+  * topic_id : varchar(100) <<FK>>
   * question_prompt : text
-  * difficulty : enum('beginner', 'intermediate', 'advanced')
-  * correct_answer : string
+  * difficulty : difficulty_level
+  * correct_answer : varchar(255)
   hint_text : text
   explanation_text : text
+  formula_ref : varchar(100)
+  * category : varchar(50)
+  exam_level : varchar(100)
 }
 
 entity progress {
-  * progress_id : integer <<PK>>
+  * progress_id : serial <<PK>>
   --
   * user_id : integer <<FK>>
-  * topic_id : integer <<FK>>
-  * exercise_id : integer <<FK>>
-  * submitted_answer : string
+  * topic_id : varchar(100) <<FK>>
+  exercise_id : integer <<FK>>
+  * submitted_answer : varchar(255)
   * is_correct : boolean
   * score : integer
-  * submitted_at : datetime
+  * submitted_at : timestamptz
 }
 
 entity recommendations {
-  * recommendation_id : integer <<PK>>
+  * recommendation_id : serial <<PK>>
   --
   * user_id : integer <<FK>>
-  * topic_id : integer <<FK>>
-  reason : text
-  * created_at : datetime
-}
-
-entity logs {
-  * log_id : integer <<PK>>
-  --
-  * user_id : integer <<FK>>
-  * action : string
-  details : text
-  * created_at : datetime
+  * topic_id : varchar(100) <<FK>>
+  * reason : text
+  * created_at : timestamptz
 }
 
 entity payments {
-  * payment_id : integer <<PK>>
+  * payment_id : serial <<PK>>
   --
   * user_id : integer <<FK>>
-  * plan : string
-  * amount_eur : decimal
-  * currency : string
-  * card_last4 : string
-  * card_holder : string
-  * status : string
-  * paid_at : datetime
-  * valid_until : datetime
+  * plan : varchar(50)
+  * amount_eur : numeric(6,2)
+  * currency : varchar(10)
+  * card_last4 : varchar(4)
+  * card_holder : varchar(255)
+  * status : varchar(50)
+  * paid_at : timestamptz
+  * valid_until : timestamptz
+}
+
+entity assignments {
+  * assignment_id : serial <<PK>>
+  --
+  * exercise_id : integer <<FK>>
+  * topic_id : varchar(100) <<FK>>
+  student_id : integer <<FK>>
+  * class_group : varchar(100)
+  due_date : date
+  * status : varchar(30)
+  assigned_by : integer <<FK>>
+  * created_at : timestamptz
+  completed_at : timestamptz
+}
+
+entity exam_tasks {
+  * task_id : varchar(120) <<PK>>
+  --
+  * status : varchar(30)
+  * is_demo : boolean
+  * organization : varchar(50)
+  * source_year : integer
+  pdf_title : text
+  original_url : text
+  tasks_pdf_url : text
+  criteria_pdf_url : text
+  pdf_page : integer
+  * rights_check : text
+  * subject : varchar(20)
+  * grade : integer
+  * exam_level : varchar(200)
+  * topics : text[]
+  * difficulty : varchar(20)
+  skola2030 : text
+  * title : varchar(255)
+  * task_number : varchar(50)
+  * prompt : text
+  * answer_type : varchar(50)
+  * max_points : integer
+  * correct_answer : text
+  * images : jsonb
+  * formula_hints : jsonb
+  * payload : jsonb
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+
+entity exam_task_criteria {
+  * criterion_id : serial <<PK>>
+  --
+  * task_id : varchar(120) <<FK>>
+  * criterion_key : varchar(50)
+  * name : text
+  * explanation : text
+  * points : integer
+  step_ref : integer
+  alternatives : text
+}
+
+entity exam_task_steps {
+  * step_id : serial <<PK>>
+  --
+  * task_id : varchar(120) <<FK>>
+  * step_number : integer
+  * explanation : text
+  latex : text
+  calculation : text
+  result : text
+  criterion_ref : varchar(50)
+  * points : integer
+}
+
+entity exam_task_hints {
+  * hint_id : serial <<PK>>
+  --
+  * task_id : varchar(120) <<FK>>
+  * level : integer
+  * payload : jsonb
+}
+
+entity exam_task_attempts {
+  * attempt_id : serial <<PK>>
+  --
+  * task_id : varchar(120) <<FK>>
+  user_id : integer <<FK>>
+  * mode : varchar(20)
+  * submitted_answer : text
+  * is_correct : boolean
+  * score : integer
+  * max_points : integer
+  * hints_used : integer
+  * duration_seconds : integer
+  * submitted_at : timestamptz
+}
+
+entity exam_documents {
+  * document_id : varchar(120) <<PK>>
+  --
+  subject : varchar(20)
+  exam_year : integer
+  grade : integer
+  exam_level : varchar(200)
+  filename : text
+  tasks_pdf_url : text
+  criteria_pdf_url : text
+  source_index_url : text
+  * import_status : varchar(50)
+  notes : text
 }
 
 subjects ||--o{ topics
@@ -103,10 +212,17 @@ topics ||--o{ lessons
 topics ||--o{ exercises
 users ||--o{ progress
 topics ||--o{ progress
-exercises ||--o{ progress
+exercises |o--o{ progress
 users ||--o{ recommendations
 topics ||--o{ recommendations
-users ||--o{ logs
 users ||--o{ payments
+exercises ||--o{ assignments
+topics ||--o{ assignments
+users |o--o{ assignments : student_id
+users |o--o{ assignments : assigned_by
+exam_tasks ||--o{ exam_task_criteria
+exam_tasks ||--o{ exam_task_steps
+exam_tasks ||--o{ exam_task_hints
+exam_tasks ||--o{ exam_task_attempts
+users |o--o{ exam_task_attempts
 @enduml
-

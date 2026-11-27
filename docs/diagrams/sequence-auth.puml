@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam backgroundColor #FFFFFF
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceParticipantBorderColor #3B82F6
+
+title Sequence Diagram 1: Authentication (Sign In / Sign Up / Session)
+
+actor User
+participant "sign_in.html /\nsign_up.html" as UI
+participant "api.js" as API
+participant "mock-api.js +\nlocalStorage" as Mock
+participant "Nginx Proxy\n(:8081/api)" as Nginx
+participant "Express\n(/auth/*)" as Auth
+database "PostgreSQL\n(users)" as DB
+
+User -> UI : Submit credentials
+UI -> API : signIn(data) / signUp(data)
+
+alt USE_MOCK = true
+  API -> Mock : handle('POST', '/auth/sign-in', body)
+  Mock -> Mock : Verify user in tutor_mock_db_v3\n& write tutor_mock_session
+  Mock --> API : publicUser JSON
+else USE_MOCK = false
+  API -> Nginx : POST /api/auth/sign-in (credentials: include)
+  Nginx -> Auth : POST /auth/sign-in (stripped /api)
+  Auth -> DB : SELECT/INSERT user (scrypt password hash)
+  DB --> Auth : user row
+  Auth -> Auth : Sign JWT & set HTTP-only cookie
+  Auth --> Nginx : 200 OK { id, username, email, role, plan }
+  Nginx --> API : JSON response
+end
+
+API --> UI : publicUser
+UI -> UI : Redirect to home.html or dashboard.html
+@enduml

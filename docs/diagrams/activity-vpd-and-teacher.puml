@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam backgroundColor #FFFFFF
+skinparam activityBackgroundColor #EFF6FF
+skinparam activityBorderColor #3B82F6
+skinparam partitionBorderColor #64748B
+skinparam partitionBackgroundColor #F8FAFC
+
+title Activity Diagram: VPD Exam Task Completion & Teacher Exercise Management
+
+partition "1. Completing a VPD Exam Task (exams.html -> exam-task.html)" {
+  start
+  :Open exams.html & filter by subject/grade/year/topic/difficulty/status;
+  :Choose mode (Learning, Exam, or Review);
+  :Open exam-task.html?id=...&mode=...;
+  if (Mode is Exam?) then (yes)
+    :Start MM:SS timer;
+    :Hide hints, criteria, and solution;
+    :Enter answer & submit POST /exam-tasks/:id/attempts;
+    :Stop timer, save score & reveal summary, criteria, and solution;
+  else (Learning or Review)
+    while (Need help?) is (yes)
+      :Reveal Hint Level 1 (Formula section + link to formulas.html);
+      :Reveal Hint Level 2 (Substitution & pitfalls);
+      :Reveal Hint Level 3 (Unlock full solution);
+    endwhile (no)
+    :Enter answer & submit POST /exam-tasks/:id/attempts;
+    :View score & criteria; retry if desired;
+  endif
+  stop
+}
+
+partition "2. Teacher Creating & Assigning Exercises (dashboard.html)" {
+  start
+  :Sign in as Teacher or Admin (requireUser);
+  :Browse or create topic (POST /topics);
+  :Open "Add Exercise" modal for topic;
+  :Enter prompt, difficulty, answer, hint, explanation, formulaRef, category;
+  :Submit POST /exercises;
+  :Click "Assign" on exercise;
+  :Select student or class group & due date;
+  :Submit POST /assignments;
+  stop
+}
+@enduml

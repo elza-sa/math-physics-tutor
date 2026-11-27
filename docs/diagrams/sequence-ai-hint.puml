@@ -1,0 +1,40 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam backgroundColor #FFFFFF
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceParticipantBorderColor #3B82F6
+
+title Sequence Diagram 3: AI Tutor Hint & Guidance Generation
+
+actor Student
+participant "home.js /\npayment-modal" as UI
+participant "api.js" as API
+participant "mock-api.js +\nlocalStorage" as Mock
+participant "Express\n(billing.js)" as Billing
+database "PostgreSQL\n(users)" as DB
+
+Student -> UI : Ask question in AI Tutor panel
+UI -> API : askAiTutor({ question, lang })
+
+alt USE_MOCK = true
+  API -> Mock : handle('POST', '/ai/ask', body)
+  Mock -> Mock : Check resolvePlan() & aiQuestionsUsed < 15
+  Mock -> Mock : generateAiReply(question, lang)
+  Mock --> API : { answer, isPro, aiQuestionsRemaining }
+else USE_MOCK = false
+  API -> Billing : POST /api/ai/ask
+  Billing -> Billing : resolvePlan(req.user)
+  alt Free user && ai_questions_used >= 15
+    Billing --> API : 402 { code: 'quota_exceeded' }
+    API --> UI : Throw ApiError(402)
+    UI --> Student : Prompt Pro (€5/mo) / Plus (€12/mo) upgrade
+  else Pro/Plus OR remaining > 0
+    Billing -> DB : UPDATE users SET ai_questions_used = ai_questions_used + 1
+    DB --> Billing : nextUsed
+    Billing -> Billing : generateAiReply(question, lang)
+    Billing --> API : 200 OK { answer, isPro, isPlus, aiQuestionsRemaining }
+    API --> UI : Render localized AI guidance
+  end
+end
+@enduml

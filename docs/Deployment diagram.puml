@@ -1,60 +1,49 @@
 @startuml
+skinparam shadowing false
+skinparam roundcorner 8
 skinparam componentStyle uml2
+skinparam backgroundColor #FFFFFF
 skinparam nodeBackgroundColor #F8FAFC
-skinparam nodeBorderColor #64748B
+skinparam nodeBorderColor #475569
 
 node "Client Device" as Client <<device>> {
   node "Web Browser" as Browser <<execution environment>> {
-    artifact "Web Components\n(HTML5, CSS3, JavaScript ES Modules)" as WC
-    artifact "Design System & Tokens\n(design-system.css)" as CSS
-    artifact "Bilingual Dictionary Engine\n(i18n.js / en.js / cs.js)" as I18N
-    artifact "Client Storage / Mock Engine\n(localStorage API)" as ClientDB
+    artifact "HTML Pages & Web Components\n(home, formulas, exams, exam-task,\nvirtual_lab, account, dashboard)" as WC
+    artifact "Design System CSS & ES Modules\n(api.js, i18n.js [lv/en/cs], utils.js)" as FrontJS
+    artifact "Dev Mock Mode (USE_MOCK = true)\n(mock-api.js + localStorage)" as MockEngine
   }
 }
 
-node "Docker Host / Server Environment" <<device>> {
-  node "Docker Engine" <<execution environment>> {
-
-    node "frontend-server" <<Docker container>> {
-      node "Nginx Web Server" as FrontSrv <<web server>> {
-        artifact "home.html, index.html" as HTML
-        artifact "Static Assets (JS, CSS, SVG)" as Assets
-      }
+node "Docker Host (docker-compose.yaml)" <<device>> {
+  node "frontend network" {
+    node "tutor-frontend-server\n(nginx:alpine)" as FrontSrv <<Docker container>> {
+      artifact "Static Mount: src/fe/src\n(/usr/share/nginx/html)" as StaticFiles
     }
 
-    node "backend-server" <<Docker container>> {
-      node "API Gateway / Nginx Proxy" as BackSrv <<web server>>
+    node "tutor-backend-server\n(nginx:alpine)" as BackSrv <<Docker container>> {
+      artifact "Reverse Proxy /api/ -> app:3000\n(strips /api prefix)" as NginxProxy
+    }
+  }
+
+  node "backend network" {
+    node "tutor-app\n(Node.js + Express :3000)" as AppSrv <<Docker container>> {
+      artifact "REST Routes & Middleware\n(auth, curriculum, exercises,\nassignments, billing, exam-tasks)" as ExpressAPI
+      artifact "Services\n(password, tokens, mailer, simulation)" as Services
     }
 
-    node "app-service" <<Docker container>> {
-      node "Application Runtime (Node.js / PHP)" <<execution environment>> {
-        artifact "REST API Controller" as API
-        artifact "Pedagogical Logic & Validator" as Logic
-        artifact "AI Recommendation Service" as AIService
-      }
+    node "tutor-db\n(postgres:16-alpine :5432)" as DBServer <<Docker container>> {
+      database "math_physics_tutor\n(127.0.0.1:5432)" as DB
     }
 
-    node "db-service" <<Docker container>> {
-      node "Database Server (MariaDB / PostgreSQL)" as DBServer <<database server>> {
-        database "math_physics_tutor" as DB
-      }
-    }
-
-    database "tutor_data_vol" as Vol <<Docker volume>>
+    database "pgdata" as Vol <<Docker volume>>
   }
 }
 
-node "External AI Provider (Optional)" <<device>> {
-  node "Live LLM API" as LLM <<cloud service>>
-}
-
-Browser --> FrontSrv : HTTP(S) :8080\nFetch static assets & pages
-Browser --> BackSrv : HTTP(S) :8081/api\nREST API calls
-BackSrv --> API : Proxy pass
-API --> Logic : Execute operations
-Logic --> DBServer : SQL queries :3306/:5432
-DBServer ..> Vol : Persistent database storage
-Logic --> AIService : Performance vector analysis
-AIService --> LLM : Optional chat completions (OpenAI/Anthropic)
+Browser --> FrontSrv : HTTP :8080\nFetch HTML, CSS, JS modules
+Browser --> BackSrv : HTTP :8081/api/*\n(when USE_MOCK = false)
+FrontJS ..> MockEngine : In-browser routing\n(when USE_MOCK = true)
+NginxProxy --> ExpressAPI : HTTP proxy_pass :3000
+ExpressAPI --> Services : Business logic
+ExpressAPI --> DB : pg SQL queries :5432
+DB ..> Vol : Persistent storage
 @enduml
-

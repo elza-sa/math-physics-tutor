@@ -1,0 +1,201 @@
+@startuml
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam backgroundColor #FFFFFF
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #3B82F6
+skinparam classHeaderBackgroundColor #EFF6FF
+
+title Class Diagram: Math-Physics Tutor Domain Model
+
+enum UserRole {
+  student
+  teacher
+  admin
+}
+
+enum DifficultyLevel {
+  beginner
+  intermediate
+  advanced
+}
+
+enum ExamTaskStatus {
+  draft
+  imported
+  needs_review
+  reviewed
+  published
+}
+
+class User {
+  +id: int
+  +username: string
+  +email: string
+  +role: UserRole
+  +plan: string
+  +aiQuestionsUsed: int
+  +subscriptionExpiresAt: Date
+  +resolvePlan(): string
+  +isPro(): bool
+  +isPlus(): bool
+}
+
+class Subject {
+  +id: int
+  +name: string
+  +slug: string
+  +description: string
+}
+
+class Topic {
+  +id: string
+  +subjectId: int
+  +gradeLevel: string
+  +title: string
+  +difficulty: DifficultyLevel
+  +lessonsCount: int
+  +summary: string
+}
+
+class Lesson {
+  +id: int
+  +topicId: string
+  +title: string
+  +content: string
+  +orderIndex: int
+}
+
+class Exercise {
+  +id: int
+  +topicId: string
+  +prompt: string
+  +difficulty: DifficultyLevel
+  +correctAnswer: string
+  +hint: string
+  +explanation: string
+  +formulaRef: string
+  +category: string
+  +examLevel: string
+}
+
+class Formula {
+  +id: string
+  +subject: string
+  +level: string
+  +preview: bool
+  +title: Map<lang, string>
+  +expression: string
+  +variables: Map<lang, string>
+  +whenToUse: Map<lang, string>
+  +watchOut: Map<lang, string>
+  +example: Map<lang, string>
+}
+
+class Assignment {
+  +id: int
+  +exerciseId: int
+  +topicId: string
+  +studentId: int
+  +classGroup: string
+  +dueDate: Date
+  +status: string
+}
+
+class Progress {
+  +id: int
+  +userId: int
+  +topicId: string
+  +exerciseId: int
+  +submittedAnswer: string
+  +isCorrect: bool
+  +score: int
+  +submittedAt: Date
+}
+
+class Recommendation {
+  +id: int
+  +userId: int
+  +topicId: string
+  +reason: string
+}
+
+class Payment {
+  +id: int
+  +userId: int
+  +plan: string
+  +amountEur: decimal
+  +cardLast4: string
+  +status: string
+  +validUntil: Date
+}
+
+class ExamTask {
+  +id: string
+  +status: ExamTaskStatus
+  +isDemo: bool
+  +subject: string
+  +grade: int
+  +year: int
+  +examLevel: string
+  +title: string
+  +number: string
+  +prompt: string
+  +maxPoints: int
+  +correctAnswer: string
+}
+
+class ExamTaskCriterion {
+  +id: string
+  +name: string
+  +explanation: string
+  +points: int
+  +stepRef: int
+  +alternatives: string
+}
+
+class ExamTaskStep {
+  +step: int
+  +explanation: string
+  +latex: string
+  +calculation: string
+  +result: string
+  +criterionRef: string
+  +points: int
+}
+
+class ExamTaskHint {
+  +level: int
+  +formulaName: Map<lang, string>
+  +latex: string
+  +href: string
+  +text: Map<lang, string>
+}
+
+class ExamTaskAttempt {
+  +id: int
+  +taskId: string
+  +userId: int
+  +mode: string
+  +submittedAnswer: string
+  +isCorrect: bool
+  +score: int
+  +hintsUsed: int
+  +durationSeconds: int
+}
+
+Subject "1" o-- "*" Topic
+Topic "1" *-- "*" Lesson
+Topic "1" *-- "*" Exercise
+Exercise "*" --> "0..1" Formula : formulaRef
+User "1" --> "*" Progress
+User "1" --> "*" Recommendation
+User "1" --> "*" Payment
+User "1" --> "*" Assignment
+Exercise "1" --> "*" Assignment
+ExamTask "1" *-- "*" ExamTaskCriterion
+ExamTask "1" *-- "*" ExamTaskStep
+ExamTask "1" *-- "1..3" ExamTaskHint
+ExamTask "1" --> "*" ExamTaskAttempt
+User "1" --> "*" ExamTaskAttempt
+@enduml
