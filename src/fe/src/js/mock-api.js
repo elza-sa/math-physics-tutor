@@ -1,5 +1,6 @@
 import { ApiError } from './api.js';
 import { FORMULAS } from './formulas-data.js';
+import { DEMO_EXAM_TASKS, EXAM_DOCUMENTS, toCatalogItem } from './exam-tasks-data.js';
 
 const STORAGE_KEY = 'tutor_mock_db_v3';
 const SESSION_KEY = 'tutor_mock_session';
@@ -230,6 +231,9 @@ function initialData() {
         submittedAt: new Date(Date.now() - 3600000 * 1).toISOString(),
       },
     ],
+    examTasks: DEMO_EXAM_TASKS.map((t) => structuredClone(t)),
+    examTaskAttempts: [],
+    examDocuments: EXAM_DOCUMENTS.map((d) => ({ ...d })),
   };
 }
 
@@ -244,6 +248,11 @@ function loadDB() {
     const parsed = JSON.parse(json);
     if (!parsed.payments) parsed.payments = [];
     if (!parsed.assignments) parsed.assignments = [];
+    if (!parsed.examTasks || parsed.examTasks.length === 0) {
+      parsed.examTasks = DEMO_EXAM_TASKS.map((t) => structuredClone(t));
+    }
+    if (!parsed.examTaskAttempts) parsed.examTaskAttempts = [];
+    if (!parsed.examDocuments) parsed.examDocuments = EXAM_DOCUMENTS.map((d) => ({ ...d }));
     return parsed;
   } catch {
     const data = initialData();
@@ -924,6 +933,168 @@ export async function handle(method, path, body) {
       maxHeight: Number(maxHeight.toFixed(2)),
       trajectory,
     };
+  }
+
+  // --- VPD EXAM TASKS ---
+  const examProgressMap = (attempts) => {
+    const byTask = {};
+    for (const a of attempts) {
+      if (!byTask[a.taskId]) byTask[a.taskId] = [];
+      byTask[a.taskId].push(a);
+    }
+    const map = {};
+    for (const [taskId, list] of Object.entries(byTask)) {
+      const hintsUsed = Math.max(0, ...list.map((x) => x.hintsUsed || 0));
+      map[taskId] = {
+        solveStatus: list.some((x) => x.isCorrect) ? 'solved' : 'started',
+        lastScore: list[0]?.score ?? 0,
+        hintsUsed,
+        incorrect: list.some((x) => !x.isCorrect),
+        usedHints: hintsUsed > 0,
+      };
+    }
+    return map;
+  };
+
+  const viewerId = session?.id ?? 0;
+  const isStaff = session && (session.role === 'teacher' || session.role === 'admin');
+  const isAdmin = session && session.role === 'admin';
+
+  if (method === 'GET' && urlPath === '/exam-tasks') {
+    const includeDrafts = params.get('includeDrafts') === 'true' && isStaff;
+    const progress = examProgressMap((db.examTaskAttempts || []).filter((a) => a.userId === viewerId));
+    let items = (db.examTasks || [])
+      .filter((t) => includeDrafts || t.status === 'published')
+      .map((t) => toCatalogItem(t, progress[t.id]));
+    const subject = params.get('subject');
+    const grade = params.get('grade');
+    const year = params.get('year');
+    const examLevel = params.get('examLevel');
+    const topic = params.get('topic');
+    const difficulty = params.get('difficulty');
+    const status = params.get('status');
+    const q = (params.get('q') || '').toLowerCase();
+    const mode = params.get('mode');
+    if (subject) items = items.filter((t) => t.subject === subject);
+    if (grade) items = items.filter((t) => Number(t.grade) === Number(grade));
+    if (year) items = items.filter((t) => Number(t.year) === Number(year));
+    if (examLevel) items = items.filter((t) => t.examLevel === examLevel);
+    if (topic) items = items.filter((t) => (t.topics || []).includes(topic));
+    if (difficulty) items = items.filter((t) => t.difficulty === difficulty);
+    if (status) items = items.filter((t) => t.solveStatus === status);
+    if (q) items = items.filter((t) => `${t.title} ${t.number}`.toLowerCase().includes(q));
+    if (mode === 'review') items = items.filter((t) => progress[t.id] && (progress[t.id].incorrect || progress[t.id].usedHints));
+    return items;
+  }
+
+  if (method === 'GET' && urlPath === '/exam-tasks/years') {
+    const years = [...new Set((db.examTasks || []).filter((t) => t.status === 'published').map((t) => t.source?.year).filter(Boolean))].sort((a, b) => b - a);
+    return { years };
+  }
+
+  if (method === 'GET' && urlPath === '/exam-tasks/topics') {
+    const math = new Set();
+    const physics = new Set();
+    for (const t of db.examTasks || []) {
+      if (t.status !== 'published') continue;
+      const bucket = t.metadata?.subject === 'physics' ? physics : math;
+      for (const topic of t.metadata?.topics || []) bucket.add(topic);
+    }
+    return { math: [...math].sort(), physics: [...physics].sort() };
+  }
+
+  if (method === 'GET' && urlPath === '/exam-tasks/progress') {
+    const attempts = (db.examTaskAttempts || []).filter((a) => a.userId === viewerId);
+    return { items: examProgressMap(attempts), attempts };
+  }
+
+  if (method === 'GET' && urlPath === '/exam-tasks/documents') {
+    return db.examDocuments || [];
+  }
+
+  if (method === 'POST' && urlPath === '/exam-tasks/import') {
+    if (!isAdmin) throw new ApiError(403, 'forbidden', 'Admin access required');
+    const incoming = body?.tasks || [];
+    for (const task of incoming) {
+      const next = { ...task, status: 'needs_review' };
+      const idx = db.examTasks.findIndex((t) => t.id === next.id);
+      if (idx >= 0) db.examTasks[idx] = next;
+      else db.examTasks.push(next);
+    }
+    saveDB(db);
+    return { imported: incoming.length, tasks: incoming.map((t) => t.id) };
+  }
+
+  if (method === 'POST' && urlPath === '/exam-tasks') {
+    if (!isStaff) throw new ApiError(403, 'forbidden', 'Only instructors can create exam tasks');
+    const task = { ...body, status: body.status || 'draft' };
+    db.examTasks.push(task);
+    saveDB(db);
+    return task;
+  }
+
+  const examIdMatch = urlPath.match(/^\/exam-tasks\/([^/]+)(?:\/(hints|solution|attempts|status))?$/);
+  if (examIdMatch) {
+    const taskId = decodeURIComponent(examIdMatch[1]);
+    const action = examIdMatch[2];
+    const task = (db.examTasks || []).find((t) => t.id === taskId);
+    if (!task) throw new ApiError(404, 'not_found', 'Exam task not found');
+    if (task.status !== 'published' && !isStaff) throw new ApiError(404, 'not_found', 'Exam task not found');
+
+    if (method === 'GET' && !action) {
+      const clone = structuredClone(task);
+      if (clone.task) delete clone.task.correctAnswer;
+      delete clone.solution;
+      delete clone.criteria;
+      delete clone.hints;
+      delete clone.formulaHints;
+      return clone;
+    }
+    if (method === 'GET' && action === 'hints') {
+      return { id: task.id, hints: task.hints || {}, formulaHints: task.formulaHints || [] };
+    }
+    if (method === 'GET' && action === 'solution') {
+      return { id: task.id, solution: task.solution || [], criteria: task.criteria || [], formulaHints: task.formulaHints || [] };
+    }
+    if (method === 'POST' && action === 'attempts') {
+      const submittedAnswer = String(body?.submittedAnswer ?? '');
+      const cleanInput = submittedAnswer.trim().replace(/,/g, '.');
+      const cleanTarget = String(task.task?.correctAnswer ?? '').trim().replace(/,/g, '.');
+      const numInput = parseFloat(cleanInput);
+      const numTarget = parseFloat(cleanTarget);
+      const isNum = !Number.isNaN(numInput) && !Number.isNaN(numTarget);
+      const isCorrect = isNum ? Math.abs(numInput - numTarget) < 0.05 : cleanInput.toLowerCase() === cleanTarget.toLowerCase();
+      const maxPoints = Number(task.task?.maxPoints) || 0;
+      const score = isCorrect ? maxPoints : 0;
+      const attempt = {
+        id: Date.now(),
+        taskId: task.id,
+        userId: viewerId,
+        mode: body?.mode || 'practice',
+        submittedAnswer,
+        isCorrect,
+        score,
+        maxPoints,
+        hintsUsed: Number(body?.hintsUsed) || 0,
+        durationSeconds: Number(body?.durationSeconds) || 0,
+        submittedAt: new Date().toISOString(),
+      };
+      db.examTaskAttempts.unshift(attempt);
+      saveDB(db);
+      return { isCorrect, score, maxPoints, attempt };
+    }
+    if (method === 'PUT' && action === 'status') {
+      if (!isAdmin) throw new ApiError(403, 'forbidden', 'Admin access required');
+      task.status = body?.status || task.status;
+      saveDB(db);
+      return task;
+    }
+    if (method === 'PUT' && !action) {
+      if (!isStaff) throw new ApiError(403, 'forbidden', 'Only instructors can edit exam tasks');
+      Object.assign(task, body, { id: taskId });
+      saveDB(db);
+      return task;
+    }
   }
 
   throw new ApiError(404, 'generic', `Mock route not found: ${method} ${path}`);
