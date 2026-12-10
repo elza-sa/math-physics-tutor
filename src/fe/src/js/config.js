@@ -1,9 +1,9 @@
 // Base URL of the backend web server (reverse proxy or API server).
 export const API_BASE = 'http://localhost:8081/api';
 
-// true = API is simulated in the browser (localStorage), see mock-api.js.
-// Set to false once the backend implements the endpoints used in api.js.
-export const USE_MOCK = true;
+// false = send requests to API_BASE (Node.js + Express + PostgreSQL backend).
+// Set to true for standalone browser mode simulated via mock-api.js (localStorage).
+export const USE_MOCK = false;
 
 export const DEFAULT_LANG = 'en';
 
