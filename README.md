@@ -1,56 +1,65 @@
 # Math-Physics Tutor
 
-**Math-Physics Tutor** – intelligent educational web platform for interactive learning, guided problem-solving, and adaptive tutoring in mathematics and physics. Documentation is in `docs/`.
+**Math-Physics Tutor** is a full-stack educational web platform for mathematics and physics (aligned with the Skola 2030 curriculum) built with HTML/CSS/ES Modules, Node.js + Express, PostgreSQL, and Nginx in Docker. Documentation and diagrams are in [`docs/`](docs/README.md).
 
-## Local development
+## Quick start
 
-### Requirements
-
-- A modern web browser (Chrome, Edge, Firefox, Safari)
-- Docker with Docker Compose (Docker Desktop on Windows/macOS) for full containerized deployment
-
-### Quick start
-
-1. Clone or open the repository in your editor.
-2. Create `docker/.env` from the template: `Copy-Item docker\.env.example docker\.env` (see [Configuration](#configuration-dockerenv)). Without the file, built-in defaults are used.
-3. Start the containerized stack from the repository root:
-
+1. Clone the repository and enter the project directory.
+2. Create `docker/.env` from the template:
+   ```powershell
+   Copy-Item docker\.env.example docker\.env
+   ```
+3. Start the containerized stack:
    ```powershell
    docker compose -f docker\docker-compose.yaml up --build -d
    ```
+4. Verify backend health:
+   ```powershell
+   curl.exe http://localhost:8081/api/health
+   # {"status":"ok"}
+   ```
+5. Open <http://localhost:8080> and sign in with one of the seeded demo accounts (`SEED_DEMO_DATA=true`):
 
-   The first start builds images, sets up the database schema, and seeds demo curriculum data.
-4. Verify backend availability: `curl.exe http://localhost:8081/api/health` returns `{"status":"ok"}`.
-5. Open http://localhost:8080 (or open `home.html` / `index.html` directly) and sign in with a demo account:
+   | Email | Password | Role | Access |
+   |-------|----------|------|--------|
+   | `student@tutor.local` | `student123` | `student` | Practice exercises, AI Tutor (15 free questions), Formula Reference, VPD exams, Virtual Lab, personal progress & assignments |
+   | `teacher@tutor.local` | `teacher123` | `teacher` | All student features + Teacher Dashboard (topics, exercises, assignments, student accuracy analytics) |
+   | `admin@tutor.local` | `admin123` | `admin` | Full access + user role/plan management, AI recommendation recalibration, and VPD exam publishing |
 
-   | Account | Password | Role | Permissions |
-   |---------|----------|------|-------------|
-   | `student@tutor.local` | `student123` | Student | Solve exercises, request hints, view step-by-step solutions, personal progress stats, and AI recommendations |
-   | `teacher@tutor.local` | `teacher123` | Teacher | Everything above plus management dashboard (author topics and exercises, monitor student analytics) |
-   | `admin@tutor.local` | `admin123` | Admin | Full platform access, user management, and AI recommendation model recalibration |
+6. Standalone browser mode (no backend required): set `USE_MOCK = true` in `src/fe/src/js/config.js` and serve `src/fe/src` with `python -m http.server 8080`.
 
-6. Stop with `docker compose -f docker\docker-compose.yaml down` (add `-v` to also wipe the database volume and re-seed demo data on next start).
+## Project layout
 
-Alternatively, run in **standalone browser mode** without Docker by opening `home.html` in any browser or static server (`python -m http.server 8080`). The built-in mock engine (`USE_MOCK = true`) simulates the entire API in `localStorage`.
+```text
+.
+├── src/
+│   ├── fe/src/                  # Frontend (HTML, CSS design system, ES modules, Web Components, assets)
+│   │   ├── *.html               # home, formulas, exams, exam-task, virtual_lab, account, dashboard, auth pages
+│   │   ├── assets/img/          # SVG brand assets
+│   │   ├── css/                 # tokens.css -> base.css -> utilities.css -> components.css -> pages.css
+│   │   └── js/                  # api.js, config.js, mock-api.js, i18n/, components/, pages/
+│   └── be/src/                  # Node.js + Express REST API backend
+│       ├── app.js, server.js    # Express app setup and HTTP server entrypoint
+│       ├── db.js, seed.js       # PostgreSQL connection pool and demo data seeder
+│       ├── routes/              # auth, curriculum, exercises, progress, simulation, billing, assignments, admin
+│       ├── exam-tasks/          # VPD exam tasks module (routes, controller, service, repository, schema)
+│       ├── middleware/          # JWT cookie session loader and role guards
+│       ├── services/            # password hashing, JWT tokens, mailer stub, kinematics simulation
+│       └── test/                # Automated unit and API integration tests
+├── docker/
+│   ├── docker-compose.yaml      # Multi-container stack (frontend-server, backend-server, app, db)
+│   ├── .env.example             # Environment variable template
+│   ├── nginx/                   # frontend.conf (port 8080) and backend.conf (port 8081 /api proxy)
+│   └── postgres/initdb/         # initdb.sql relational schema
+├── docs/                        # openapi.yaml, UML/ERD diagrams, lessons/, project documentation
+├── README.md
+├── LICENSE
+└── .gitignore
+```
 
-### Project layout
+## Configuration
 
-| Path | Description |
-|------|-------------|
-| `docs/` | System specification, data model, OpenAPI contract, and PlantUML diagrams |
-| `docs/lessons/` | 5-step engineering course guide (`lesson-1-requirements.md` to `lesson-5-backend.md`) |
-| `css/` | CSS token-driven design system (`tokens.css`, `base.css`, `components.css`, `utilities.css`, `pages.css`) |
-| `js/` | Modular ES architecture (`main.js`, `api.js`, `config.js`, `mock-api.js`, `i18n.js`, `icons.js`, `utils.js`) |
-| `js/components/` | Custom Web Components (`<app-header>`, `<app-footer>`, `<app-modal>`) |
-| `js/pages/` | Page-specific controllers (`home.js`, `sign_in.js`, `account.js`, `dashboard.js`, `virtual-lab.js`) |
-| `js/i18n/` | Multilingual translation dictionaries (`en.js`, `cs.js`, `lv.js`) |
-| `docker/` | Docker Compose, Nginx configurations, and PostgreSQL initialization schema |
-| `src/be/src/` | Node.js + Express REST API backend (`app.js`, `server.js`, `routes/`, `services/`, `test/`) |
-| `src/fe/src/` | Mirrored frontend source tree mounted by containerized servers |
-
-### Configuration (`docker/.env`)
-
-Create `docker/.env` before starting the containers. It is **gitignored** for security. Template:
+Copy `docker/.env.example` to `docker/.env` (gitignored):
 
 ```env
 POSTGRES_DB=math_physics_tutor
@@ -66,80 +75,110 @@ FRONTEND_URL=http://localhost:8080
 SEED_DEMO_DATA=true
 ```
 
-### Start the system
+Frontend API configuration lives in `src/fe/src/js/config.js`:
+- `API_BASE = 'http://localhost:8081/api'`
+- `USE_MOCK = false` (default: uses the Express + PostgreSQL backend; set to `true` to use `mock-api.js` with `localStorage`).
+
+## Start the system
 
 ```powershell
 docker compose -f docker\docker-compose.yaml up --build -d
 ```
 
-| Service | URL / Port | Description |
-|---------|------------|-------------|
-| **frontend-server** | http://localhost:8080 | Frontend web server (Nginx serving `home.html` and static assets) |
-| **backend-server** | http://localhost:8081/api/ | Reverse proxy forwarding API requests to the application layer |
-| **app** | internal `app:3000` | Application backend runtime (Node.js / Express) |
-| **db** | `127.0.0.1:5432` | PostgreSQL database with persistent volume |
+| Service | Container | URL / Port | Role |
+|---------|-----------|------------|------|
+| `frontend-server` | `tutor-frontend-server` | <http://localhost:8080> | Nginx serving static files from `src/fe/src` |
+| `backend-server` | `tutor-backend-server` | <http://localhost:8081/api/> | Nginx reverse proxy stripping `/api` and forwarding to `app:3000` |
+| `app` | `tutor-app` | internal `:3000` | Node.js + Express REST API |
+| `db` | `tutor-db` | `127.0.0.1:5432` | PostgreSQL 16 database with persistent `pgdata` volume |
 
-### Frontend pages
+## Frontend pages
 
-Open http://localhost:8080 (redirects to `home.html`).
+All pages live in `src/fe/src/` and share `<app-header>`, `<app-footer>`, `<app-modal>`, `<payment-modal>`, and `i18n` (`lv`, `en`, `cs`):
 
-- `home.html` – Interactive studio, feature showcase, live problem solver card, AI Tutor assistant (15 free questions), Skola 2030 curriculum catalog, FAQ, and contact information.
-- `formulas.html` – Mathematics & Physics Formula Reference with variable explanations, units, worked examples, official VIAA PDF links, and Pro (€5/month) unlock simulation.
-- `sign_in.html` – Authentication with instant 1-click demo account buttons.
-- `sign_up.html` – Registration with role selection (Student or Teacher).
-- `forgot_password.html` & `reset_password.html` – Password recovery workflow.
-- `account.html` – Student learning profile, mastery statistics cards, practice history, AI recommended focus topics, and Pro subscription/payment history.
-- `dashboard.html` – Instructor & Admin management console for topics, exercises, student accuracy analytics, and AI model recalibration.
-- `virtual_lab.html` – **Virtual Physics & Motion Lab** for real-time kinematic simulation, projectile trajectories, and vector analysis.
+- `home.html` — Landing studio, interactive problem solver, AI Tutor assistant, Skola 2030 curriculum table, and FAQ.
+- `formulas.html` — Interactive Formula Reference with click-to-explain tiles, variable breakdowns, VIAA PDF links, and Pro/Plus unlock view.
+- `exams.html` — VPD national exam task catalog with subject, grade, year, level, topic, difficulty, status filters, and mode selector.
+- `exam-task.html` — VPD task detail view supporting Learning, Exam (timed), and Review modes, 3-level progressive hints, KaTeX rendering, and official criteria.
+- `virtual_lab.html` — Virtual Physics & Motion Lab for projectile kinematics simulation.
+- `account.html` — Student profile, mastery statistics, practice history, AI recommendations, assigned tasks, and subscription/payment history.
+- `dashboard.html` — Role-separated console for Teachers (topics, exercises, assignments, student analytics) and Admins (AI recalibration, user roles/plans, VPD exam publishing).
+- `sign_in.html`, `sign_up.html`, `forgot_password.html`, `reset_password.html` — Authentication and password recovery flows.
 
-### API mode (`USE_MOCK`)
+## Backend
 
-In `js/config.js`:
-- `USE_MOCK = true` (default): Simulates the full backend in the browser (`localStorage`), enabling complete offline exploration and client evaluation. To reset mock data, call `localStorage.removeItem('tutor_mock_db')` in the developer console.
-- `USE_MOCK = false`: Sends network requests to `API_BASE` (`http://localhost:8081/api`).
+### Structure
+- `src/be/src/app.js` configures `helmet`, `cors`, `express.json`, `cookie-parser`, rate limiting on `/auth`, `loadUser`, and mounts routes without the `/api` prefix (Nginx strips `/api`).
+- Routes: `auth.js`, `curriculum.js`, `exercises.js`, `progress.js`, `simulation.js`, `billing.js`, `assignments.js`, `admin.js`, and `exam-tasks/examTasksRoutes.js`.
 
-### Virtual Physics & Motion Lab (`virtual_lab.html`)
+### Auth & Security
+- Passwords hashed with Node `crypto.scrypt` + per-user salt (`services/password.js`).
+- Sessions stored in signed JWTs inside HTTP-only cookies (`sid`, `services/tokens.js`).
+- Parameterized SQL queries via `pg` (`db.js`) and Zod input validation (`validation.js`).
+- Role-based guards (`requireAuth`, `requireInstructor`, `requireAdmin` in `middleware/auth.js`) and `/auth` rate limiting (`express-rate-limit`).
 
-The virtual laboratory provides interactive STEM simulations:
-1. Adjust launch velocity ($v_0$), projection angle ($\theta$), and gravitational acceleration ($g$ with presets for Earth, Moon, Mars, and Jupiter).
-2. Set a target distance challenge (e.g. 60 meters).
-3. Click **Launch Projectile** to view real-time SVG kinematic animation, dynamic tangent velocity vectors, and peak altitude apex indicator.
-4. Review calculated parameters: Total Range ($R$), Peak Altitude ($h_{\max}$), and Flight Duration ($t$).
-5. Inspect the trial run history log to compare gravitational effects across different celestial bodies.
+### Stubs and Simulated Features
+The following features are **intentionally simulated / stubbed** for local development:
+- **AI Tutor Q&A (`POST /api/ai/ask` in `routes/billing.js`):** Uses deterministic keyword/rule-based responses (`generateAiReply`) instead of calling an external LLM API; enforces the 15-question Free quota in PostgreSQL.
+- **AI Recommendation Recalibration (`POST /api/admin/ai/recalibrate` in `routes/admin.js`):** Stub endpoint returning `{ ok: true, message: ... }` without running an ML training job; student recommendations (`GET /api/me/recommendations`) are computed dynamically from topic accuracy (`< 75%`).
+- **Subscription Checkout (`POST /api/billing/checkout` in `routes/billing.js`):** Simulated payment gateway validating card format and writing payment/plan records to `payments` and `users` without charging a real card.
+- **Password Reset Email (`services/mailer.js`):** Development stub that logs recovery links/tokens to the server console instead of sending real SMTP email.
+- **Optional Browser Mock (`src/fe/src/js/mock-api.js`):** When `USE_MOCK = true`, simulates the entire REST API in `localStorage`.
 
-### Source code outside the container
+## Virtual lab
 
-Sources are bind-mounted directly from the host filesystem:
-- `src/fe/src` / root static assets reflect immediately upon browser refresh (Ctrl+F5 to bypass cached modules).
-- Backend sources in `src/be/src` are reloaded automatically by `nodemon -L`.
+`virtual_lab.html` (`src/fe/src/js/pages/virtual-lab.js`) connects to `POST /api/simulation/simulate` (`services/simulation.js`):
+1. Configure initial velocity ($v_0$), launch angle ($\theta$), gravity ($g$ presets for Earth, Moon, Mars, Jupiter), and optional target distance.
+2. Launch the projectile to animate the trajectory and velocity vectors on an SVG canvas.
+3. Inspect calculated flight time ($t$), range ($R$), max height ($h_{\max}$), and trial history.
 
-### Database management
+## Testing
 
-- DDL schema is defined in `docker/postgres/initdb/initdb.sql` following `docs/ERD diagram.puml`.
-- To re-initialize an empty database:
+### Automated tests
+Run inside `src/be/src/` (or inside the running `tutor-app` container):
+```powershell
+docker exec tutor-app npm test
+```
+Or locally with Node.js (requires PostgreSQL running or unit tests only):
+```powershell
+cd src\be\src
+npm test
+```
+
+### Manual verification flow
+1. Open <http://localhost:8080> -> verify `home.html` loads, solve an exercise, and switch language (`lv`/`en`/`cs`).
+2. Open `sign_in.html` -> sign in as **Demo Student** (`student@tutor.local` / `student123`) -> verify `account.html` displays stats, recommendations, and assignments.
+3. Open `formulas.html` and `exams.html` -> open a VPD task (`exam-task.html`), test hints, and submit an answer.
+4. Open `virtual_lab.html` -> launch a projectile simulation.
+5. Sign in as **Demo Teacher** (`teacher@tutor.local` / `teacher123`) -> verify `dashboard.html` manages topics, exercises, and assignments.
+6. Sign in as **Demo Admin** (`admin@tutor.local` / `admin123`) -> verify `dashboard.html` shows AI recalibration, user management, and VPD exam task management.
+
+## Source code outside the container
+
+Both frontend and backend directories are bind-mounted in `docker/docker-compose.yaml`:
+- `../src/fe/src` -> `/usr/share/nginx/html:ro` (refresh browser to see changes).
+- `../src/be/src` -> `/usr/src/app` (reloaded automatically by `nodemon -L`).
+
+## Database
+
+- **Schema:** Defined in `docker/postgres/initdb/initdb.sql` (15 tables: `users`, `subjects`, `topics`, `lessons`, `exercises`, `progress`, `recommendations`, `payments`, `assignments`, `exam_tasks`, `exam_task_criteria`, `exam_task_steps`, `exam_task_hints`, `exam_task_attempts`, `exam_documents`) and documented in `docs/ERD diagram.puml`.
+- **Re-initialize database (wipe & re-seed):**
   ```powershell
   docker compose -f docker\docker-compose.yaml down -v
-  docker compose -f docker\docker-compose.yaml up -d db
+  docker compose -f docker\docker-compose.yaml up --build -d
   ```
-- Open a SQL shell:
+- **Migrations:** Schema updates are applied to `docker/postgres/initdb/initdb.sql` and re-seeded via `src/be/src/seed.js` on startup when `SEED_DEMO_DATA=true`.
+- **DB client:**
   ```powershell
   docker exec -it tutor-db psql -U tutor_user -d math_physics_tutor
   ```
 
-### Step-by-step curriculum course
-
-Follow the step-by-step engineering course in `docs/lessons/`:
-- [`Lesson 1 – Requirements and Use Cases`](docs/lessons/lesson-1-requirements.md)
-- [`Lesson 2 – Architecture Decisions`](docs/lessons/lesson-2-architecture.md)
-- [`Lesson 3 – Docker & Local Environment`](docs/lessons/lesson-3-docker.md)
-- [`Lesson 4 – Data Model, Design System & Frontend Implementation`](docs/lessons/lesson-4-frontend.md)
-- [`Lesson 5 – API Contract, Backend, Tests & Virtual Simulation Lab`](docs/lessons/lesson-5-backend.md)
-
-### Useful commands
+## Useful commands
 
 ```powershell
-docker compose -f docker\docker-compose.yaml ps          # check service status
-docker compose -f docker\docker-compose.yaml logs -f app # stream application logs
-docker compose -f docker\docker-compose.yaml down        # stop containers
-docker compose -f docker\docker-compose.yaml down -v     # stop containers and wipe database volume
+docker compose -f docker\docker-compose.yaml up --build -d   # build and start stack
+docker compose -f docker\docker-compose.yaml ps              # check container status
+docker compose -f docker\docker-compose.yaml logs -f app     # stream backend logs
+docker compose -f docker\docker-compose.yaml down            # stop containers
+docker compose -f docker\docker-compose.yaml down -v         # stop and wipe database volume
 ```
